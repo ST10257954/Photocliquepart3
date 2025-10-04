@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/item_album_bg"
+    android:padding="8dp"
+    android:layout_marginBottom="12dp"
+    android:orientation="horizontal">
+
+    <!-- cover -->
+    <ImageView
+        android:id="@+id/imgCover"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:scaleType="centerCrop"
+        android:contentDescription="Album cover"
+        android:layout_marginEnd="10dp"/>
+
+    <!-- title + description -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:textColor="#000000"
+            android:text="My 21st birthday"/>
+
+        <TextView
+            android:id="@+id/tvDesc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="3"
+            android:ellipsize="end"
+            android:textColor="#99000000"
+            android:text="Short album description goes here."/>
+    </LinearLayout>
+
+    <!-- Vertical 'View Album' -->
+    <TextView
+        android:id="@+id/btnViewVertical"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:text="View Album"
+        android:textStyle="bold"
+        android:textColor="#333333"
+        android:rotation="-90"
+        android:clickable="true"
+        android:focusable="true"/>
+</LinearLayout>

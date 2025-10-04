@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">PhotoClique</string>
+
+    <string name="new_to">New to PhotoClique?</string>
+    <string name="create_account">CREATE ACCOUNT</string>
+    <string name="existing_account">Existing PhotoClique Account?</string>
+    <string name="sign_in">Sign In</string>
+    <string name="terms_privacy">Terms and Conditions | Privacy Policy</string>
+</resources>
