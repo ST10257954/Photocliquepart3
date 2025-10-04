@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#000" android:padding="12dp">
+
+    <!-- Header row could include your logo/settings like HomePage -->
+    <TextView
+        android:id="@+id/tvHeader"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Invited Albums" android:textColor="#FF6A6A"
+        android:textStyle="bold" android:textSize="20sp"
+        android:gravity="center" android:padding="8dp"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerInvited"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1"/>
+
+    <TextView
+        android:id="@+id/tvEmptyInvited"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="You haven’t joined any albums yet."
+        android:textColor="#88FFFFFF" android:gravity="center"
+        android:padding="8dp" android:visibility="gone"/>
+
+    <Button
+        android:id="@+id/btnJoinAlbum"
+        android:layout_width="match_parent" android:layout_height="52dp"
+        android:text="Join Album" android:textAllCaps="false"
+        android:layout_marginTop="8dp" />
+</LinearLayout>

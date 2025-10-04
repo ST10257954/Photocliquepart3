@@ -35,12 +35,10 @@
        -->
         <activity android:name=".HomePage" android:exported="true"/>
         <activity android:name=".AlbumPage" android:exported="true"/>
-
-
-
+        <activity android:name=".GuestAlbumPage" android:exported="true"/>
         <activity android:name=".CreateAccount" android:exported="true"/>
         <activity android:name=".SignInActivity" android:exported="true"/>
-
+        <activity android:name=".InvitedAlbumsActivity" android:exported="true"/>
 
     </application>
 

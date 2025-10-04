@@ -32,7 +32,7 @@ class HomePage : AppCompatActivity() {
             startActivity(Intent(this, CreateAlbums::class.java))
         }
         findViewById<TextView>(R.id.btnInvitedAlbums).setOnClickListener {
-            startActivity(Intent(this, LoadingPage::class.java))
+            startActivity(Intent(this, InvitedAlbumsActivity::class.java))
         }
 
         // UI references
