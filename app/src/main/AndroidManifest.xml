@@ -30,9 +30,8 @@
             android:exported="true" />
         <activity android:name=".LandingPage" android:exported="true" />
         <activity android:name=".CreateAlbums" android:exported="true"/>
-<!--         <activity android:name=".SettingsActivity" android:exported="true"/>
- <activity android:name=".AlbumPage" android:exported="true"/>
-       -->
+      <activity android:name=".SettingsActivity" android:exported="true"/>
+
         <activity android:name=".HomePage" android:exported="true"/>
         <activity android:name=".AlbumPage" android:exported="true"/>
         <activity android:name=".GuestAlbumPage" android:exported="true"/>

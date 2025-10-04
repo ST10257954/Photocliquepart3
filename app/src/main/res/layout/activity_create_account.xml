@@ -165,6 +165,18 @@
                     android:text=" I have read and agree to the Terms and Conditions and Privacy Policy."
                     android:textColor="#99000000"
                     android:layout_marginTop="14dp"/>
+                <!-- Google Sign Up -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGoogleSignUp"
+                    style="@style/Widget.MaterialComponents.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="Sign up with Google"
+                    android:textAllCaps="false"
+                    android:textStyle="bold"
+                    android:textSize="16sp"
+                    android:layout_marginTop="12dp"
+                    app:cornerRadius="16dp"/>
 
                 <!-- Sign Up -->
                 <com.google.android.material.button.MaterialButton

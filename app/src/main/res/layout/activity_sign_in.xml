@@ -65,6 +65,15 @@
                 android:padding="12dp"
                 android:textColor="@android:color/black"
                 android:layout_marginBottom="8dp"/>
+            <Button
+                android:id="@+id/btnGoogle"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Continue with Google"
+                android:textAllCaps="false"
+                android:layout_marginTop="12dp"/>
+
+
 
             <!-- Forgot password -->
             <TextView
@@ -75,6 +84,8 @@
                 android:textColor="@android:color/black"
                 android:textSize="14sp"
                 android:layout_marginBottom="24dp"/>
+
+
 
             <!-- Sign In Button -->
             <Button

@@ -61,7 +61,8 @@ class CreateAlbums : AppCompatActivity() {
         progress = findViewById(R.id.progress)
 
         findViewById<View>(R.id.btnSettings).setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java)) // stub
+            startActivity(Intent(this, SettingsActivity::class.java))
+
         }
 
         btnPick.setOnClickListener { pickImage.launch(arrayOf("image/*")) }

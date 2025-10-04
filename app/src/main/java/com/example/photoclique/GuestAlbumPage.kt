@@ -56,7 +56,7 @@ class GuestAlbumPage : AppCompatActivity() {
         adapter = GuestAlbumImagesAdapter(mutableListOf()) { /* future image actions */ }
         recycler.adapter = adapter
 
-        findViewById<ImageButton>(R.id.btnSettings).setOnClickListener { /* settings */ }
+        findViewById<ImageButton>(R.id.btnSettings).setOnClickListener { }
         findViewById<Button>(R.id.btnAddImages).setOnClickListener { showUploadDialog() }
 
         loadAlbumHeader()

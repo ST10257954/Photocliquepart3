@@ -26,7 +26,8 @@ class HomePage : AppCompatActivity() {
 
         // Header actions
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
-            startActivity(Intent(this, LoadingPage::class.java))
+            startActivity(Intent(this, SettingsActivity::class.java))
+
         }
         findViewById<FloatingActionButton>(R.id.fabCreateAlbum).setOnClickListener {
             startActivity(Intent(this, CreateAlbums::class.java))

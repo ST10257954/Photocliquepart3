@@ -66,7 +66,8 @@ class AlbumPage : AppCompatActivity() {
         recycler.adapter = adapter
 
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
-            // TODO: open settings
+            startActivity(Intent(this, SettingsActivity::class.java))
+
         }
         findViewById<Button>(R.id.btnInvite).setOnClickListener { shareInvite() }
         findViewById<Button>(R.id.btnAddImages).setOnClickListener { showUploadDialog() }
