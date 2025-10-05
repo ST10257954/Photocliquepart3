@@ -3,10 +3,14 @@ package com.example.photoclique
 import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.util.Base64
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
@@ -62,12 +66,15 @@ class AlbumPage : AppCompatActivity() {
 
         recycler = findViewById(R.id.recyclerImages)
         recycler.layoutManager = GridLayoutManager(this, 2)
-        adapter = AlbumImagesAdapter(mutableListOf()) { /* photo options later */ }
+        adapter = AlbumImagesAdapter(
+            mutableListOf(),
+            onItemClick = { /* could preview later */ },
+            onMoreClick = { image -> showImageOptions(image) }
+        )
         recycler.adapter = adapter
 
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
-
         }
         findViewById<Button>(R.id.btnInvite).setOnClickListener { shareInvite() }
         findViewById<Button>(R.id.btnAddImages).setOnClickListener { showUploadDialog() }
@@ -167,6 +174,74 @@ class AlbumPage : AppCompatActivity() {
                 it.window?.setBackgroundDrawableResource(android.R.color.transparent)
                 it.show()
             }
+    }
+
+    // ---------- Image options: Delete / Download ----------
+    private fun showImageOptions(img: AlbumImage) {
+        val options = arrayOf("Delete image", "Download image")
+        AlertDialog.Builder(this)
+            .setTitle("Photo options")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> deleteImage(img)
+                    1 -> downloadImage(img)
+                }
+            }
+            .show()
+    }
+
+    private fun deleteImage(img: AlbumImage) {
+        if (img.albumImageId.isBlank()) {
+            Toast.makeText(this, "Invalid image id", Toast.LENGTH_LONG).show()
+            return
+        }
+        db.child("AlbumImages").child(albumId).child(img.albumImageId).removeValue()
+            .addOnSuccessListener {
+                Toast.makeText(this, "Image deleted", Toast.LENGTH_SHORT).show()
+                loadImages()
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "Delete failed: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+    }
+
+    private fun downloadImage(img: AlbumImage) {
+        if (img.imageBase64.isBlank()) {
+            Toast.makeText(this, "No image data", Toast.LENGTH_LONG).show(); return
+        }
+        try {
+            val bytes = Base64.decode(img.imageBase64, Base64.DEFAULT)
+
+            val fileName = "${albumName}_${img.albumImageId.ifBlank { System.currentTimeMillis().toString() }}.jpg"
+
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+                put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    put(MediaStore.MediaColumns.RELATIVE_PATH,
+                        Environment.DIRECTORY_PICTURES + "/PhotoClique")
+                }
+            }
+
+            val uri = contentResolver.insert(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values
+            )
+
+            if (uri == null) {
+                Toast.makeText(this, "Could not create media entry", Toast.LENGTH_LONG).show()
+                return
+            }
+
+            contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(bytes)
+                out.flush()
+            }
+
+            Toast.makeText(this, "Saved to Photos", Toast.LENGTH_SHORT).show()
+
+        } catch (e: Exception) {
+            Toast.makeText(this, "Download failed: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 
     // ---------- Upload to Realtime DB (Base64) ----------

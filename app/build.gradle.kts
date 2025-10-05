@@ -9,6 +9,7 @@ android {
     compileSdk = 34
 
     defaultConfig {
+        vectorDrawables.useSupportLibrary = true
         applicationId = "com.example.photoclique"
         minSdk = 24
         targetSdk = 34
@@ -46,6 +47,8 @@ kotlin {
 dependencies {
     implementation("com.google.android.gms:play-services-auth:21.1.1")
     implementation("com.google.firebase:firebase-auth:23.0.0")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.cardview:cardview:1.0.0")
 }
 
 dependencies {

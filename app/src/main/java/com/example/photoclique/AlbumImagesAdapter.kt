@@ -5,19 +5,22 @@ import android.util.Base64
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
 class AlbumImagesAdapter(
     private val items: MutableList<AlbumImage>,
-    private val onClick: (AlbumImage) -> Unit
+    private val onItemClick: (AlbumImage) -> Unit,
+    private val onMoreClick: (AlbumImage) -> Unit
 ) : RecyclerView.Adapter<AlbumImagesAdapter.VH>() {
 
     class VH(v: View) : RecyclerView.ViewHolder(v) {
         val img: ImageView = v.findViewById(R.id.imgPhoto)
         val uploader: TextView = v.findViewById(R.id.tvUploader)
         val desc: TextView = v.findViewById(R.id.tvDesc)
+        val btnMore: ImageButton = v.findViewById(R.id.btnMore)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -27,14 +30,14 @@ class AlbumImagesAdapter(
     }
 
     override fun onBindViewHolder(h: VH, position: Int) {
-        val item = items[position] // capture the AlbumImage
+        val image = items[position]
 
-        h.uploader.text = "Uploader: ${item.uploaderUserEmail}"
-        h.desc.text = "Description: ${item.imageDescription}"
+        h.uploader.text = "Uploader: ${image.uploaderUserEmail}"
+        h.desc.text = "Description: ${image.imageDescription}"
 
-        if (item.imageBase64.isNotEmpty()) {
+        if (image.imageBase64.isNotEmpty()) {
             try {
-                val bytes = Base64.decode(item.imageBase64, Base64.DEFAULT)
+                val bytes = Base64.decode(image.imageBase64, Base64.DEFAULT)
                 val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 h.img.setImageBitmap(bmp)
             } catch (_: Exception) {
@@ -44,10 +47,11 @@ class AlbumImagesAdapter(
             h.img.setImageDrawable(null)
         }
 
-        h.itemView.setOnClickListener { onClick(item) } // pass AlbumImage, not View
+        h.itemView.setOnClickListener { onItemClick(image) }
+        h.btnMore.setOnClickListener { onMoreClick(image) }
     }
 
-    override fun getItemCount(): Int = items.size
+    override fun getItemCount() = items.size
 
     fun replaceAll(newItems: List<AlbumImage>) {
         items.clear()
