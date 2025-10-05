@@ -27,6 +27,13 @@
             android:layout_width="match_parent" android:layout_height="44dp"
             android:text="Open file explorer" android:textAllCaps="false"
             android:layout_marginTop="10dp" />
+
+        <!-- NEW: Add Filter -->
+        <Button
+            android:id="@+id/btnAddFilter"
+            android:layout_width="match_parent" android:layout_height="44dp"
+            android:text="Add filter" android:textAllCaps="false"
+            android:layout_marginTop="8dp" />
     </LinearLayout>
 
     <EditText

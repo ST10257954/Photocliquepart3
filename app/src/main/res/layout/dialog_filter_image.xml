@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog_round"
+    android:orientation="vertical" android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Choose a filter" android:textStyle="bold"
+        android:textSize="18sp" android:textColor="#222"
+        android:gravity="center" android:paddingBottom="8dp"/>
+
+    <ImageView
+        android:id="@+id/imgPreviewFilter"
+        android:layout_width="match_parent" android:layout_height="240dp"
+        android:scaleType="centerCrop" android:background="#E6E6E6" />
+
+    <!-- Row 1 -->
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center"
+        android:layout_marginTop="12dp">
+
+        <Button
+            android:id="@+id/btnNone"
+            android:layout_width="0dp" android:layout_height="48dp"
+            android:layout_weight="1"
+            android:minWidth="48dp" android:minHeight="48dp"
+            android:text="None" android:paddingHorizontal="8dp"/>
+
+        <Button
+            android:id="@+id/btnBW"
+            android:layout_width="0dp" android:layout_height="48dp"
+            android:layout_weight="1" android:layout_marginStart="8dp"
+            android:minWidth="48dp" android:minHeight="48dp"
+            android:text="BW" android:paddingHorizontal="8dp"/>
+
+        <Button
+            android:id="@+id/btnSepia"
+            android:layout_width="0dp" android:layout_height="48dp"
+            android:layout_weight="1" android:layout_marginStart="8dp"
+            android:minWidth="48dp" android:minHeight="48dp"
+            android:text="Sepia" android:paddingHorizontal="8dp"/>
+    </LinearLayout>
+
+    <!-- Row 2 -->
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center"
+        android:layout_marginTop="8dp">
+
+        <Button
+            android:id="@+id/btnContrast"
+            android:layout_width="0dp" android:layout_height="48dp"
+            android:layout_weight="1"
+            android:minWidth="48dp" android:minHeight="48dp"
+            android:text="Contrast+" android:paddingHorizontal="8dp"/>
+
+        <Button
+            android:id="@+id/btnBright"
+            android:layout_width="0dp" android:layout_height="48dp"
+            android:layout_weight="1" android:layout_marginStart="8dp"
+            android:minWidth="48dp" android:minHeight="48dp"
+            android:text="Bright+" android:paddingHorizontal="8dp"/>
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnApplyFilter"
+        android:layout_width="match_parent" android:layout_height="48dp"
+        android:minHeight="48dp"
+        android:text="Apply" android:textAllCaps="false"
+        android:layout_marginTop="12dp"/>
+</LinearLayout>

@@ -27,11 +27,10 @@ class InvitedAlbumsActivity : AppCompatActivity() {
 
         recycler.layoutManager = LinearLayoutManager(this)
         adapter = AlbumsAdapter(mutableListOf()) { album ->
-            val i = Intent(this, GuestAlbumPage::class.java)  // use guest page here
+            val i = Intent(this, GuestAlbumPage::class.java)
             i.putExtra("albumId", album.albumId)
             startActivity(i)
         }
-
         recycler.adapter = adapter
 
         findViewById<Button>(R.id.btnJoinAlbum).setOnClickListener { showJoinDialog() }
@@ -46,7 +45,6 @@ class InvitedAlbumsActivity : AppCompatActivity() {
             finish(); return
         }
 
-        // Get album IDs this user has joined
         db.child("UserMemberships").child(uid).get()
             .addOnSuccessListener { snap ->
                 if (!snap.hasChildren()) {
@@ -113,6 +111,7 @@ class InvitedAlbumsActivity : AppCompatActivity() {
         }
     }
 
+    /** Looks up album by join code, writes membership, then logs AlbumActivity */
     private fun joinByCode(code: String, cb: (Boolean, String) -> Unit) {
         val user = FirebaseAuth.getInstance().currentUser
         if (user == null) { cb(false, "Please sign in."); return }
@@ -130,22 +129,51 @@ class InvitedAlbumsActivity : AppCompatActivity() {
                 val albumNode = snap.children.first()
                 val albumId = albumNode.key ?: return@addOnSuccessListener
 
-                // 2) Fan-out membership writes
-                val updates = hashMapOf<String, Any>(
-                    "AlbumMembers/$albumId/$uid" to mapOf(
-                        "email" to email,
-                        "role" to "member",
-                        "joinedAt" to now
-                    ),
-                    "UserMemberships/$uid/$albumId" to mapOf(
-                        "albumId" to albumId,
-                        "role" to "member",
-                        "joinedAt" to now
-                    )
-                )
-                db.updateChildren(updates)
-                    .addOnSuccessListener { cb(true, "Joined 🎉") }
-                    .addOnFailureListener { e -> cb(false, "Join failed: ${e.message}") }
+                // (Optional) avoid duplicate joins/logs
+                db.child("UserMemberships").child(uid).child(albumId).get()
+                    .addOnSuccessListener { already ->
+                        if (already.exists()) {
+                            cb(true, "You’re already a member.")
+                            return@addOnSuccessListener
+                        }
+
+                        // 2) Fan-out membership writes
+                        val updates = hashMapOf<String, Any>(
+                            "AlbumMembers/$albumId/$uid" to mapOf(
+                                "email" to email,
+                                "role" to "member",
+                                "joinedAt" to now
+                            ),
+                            "UserMemberships/$uid/$albumId" to mapOf(
+                                "albumId" to albumId,
+                                "role" to "member",
+                                "joinedAt" to now
+                            )
+                        )
+
+                        db.updateChildren(updates)
+                            .addOnSuccessListener {
+                                // 3) Log AlbumActivity event so owner sees it
+                                val eventId = db.child("AlbumActivity").child(albumId).push().key
+                                    ?: System.currentTimeMillis().toString()
+
+                                val ev = AlbumActivityEvent(
+                                    eventId = eventId,
+                                    albumId = albumId,
+                                    type = "join",
+                                    actorEmail = email,
+                                    message = "$email joined your album",
+                                    createdAt = System.currentTimeMillis()
+                                )
+                                db.child("AlbumActivity").child(albumId).child(eventId)
+                                    .setValue(ev)
+                                    .addOnCompleteListener {
+                                        cb(true, "Joined 🎉")
+                                    }
+                            }
+                            .addOnFailureListener { e -> cb(false, "Join failed: ${e.message}") }
+                    }
+                    .addOnFailureListener { e -> cb(false, "Error: ${e.message}") }
             }
             .addOnFailureListener { e -> cb(false, "Error: ${e.message}") }
     }
