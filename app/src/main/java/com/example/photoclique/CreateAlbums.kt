@@ -173,9 +173,9 @@ class CreateAlbums : AppCompatActivity() {
     /**
      * Compresses a bitmap to JPEG and encodes it to a Base64 string.
      * @param quality 0–100 JPEG quality (default: 70)
-     * @return Base64 string (no data URI prefix)
+     
      */
-    private fun encodeBase64Jpeg(bitmap: Bitmap, quality: Int = 70): String {
+    private fun encodeBase64Jpeg(bitmap: Bitmap, quali ty: Int = 70): String {
         val baos = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, quality, baos)
         val bytes = baos.toByteArray()
