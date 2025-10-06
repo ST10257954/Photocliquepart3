@@ -10,11 +10,22 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 
+/**
+ * SettingsActivity
+ *
+ * This activity displays and manages user settings, including:
+ *  - Viewing and editing the user profile
+ *  - Accessing support and privacy information
+ *  - Placeholder options for upcoming features (e.g., biometrics, language)
+ *  - Signing out of the app
+ */
 class SettingsActivity : AppCompatActivity() {
 
+    // Firebase references for authentication and database
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseDatabase.getInstance().reference }
 
+    // UI components for displaying user information
     private lateinit var tvUserName: TextView
     private lateinit var tvUserEmail: TextView
 
@@ -22,11 +33,14 @@ class SettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 
+        // Initialize UI elements
         tvUserName = findViewById(R.id.tvUserName)
         tvUserEmail = findViewById(R.id.tvUserEmail)
 
+        // Load current user's profile data from Firebase
         loadProfile()
 
+        // Button listeners for various settings options
         findViewById<ImageButton>(R.id.btnEditProfile).setOnClickListener { showEditProfileDialog() }
         findViewById<Button>(R.id.btnBiometrics).setOnClickListener { showComingSoon("Enable Biometrics") }
         findViewById<Button>(R.id.btnLanguage).setOnClickListener { showComingSoon("Change Language") }
@@ -36,6 +50,10 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnSignOut).setOnClickListener { signOut() }
     }
 
+    /**
+     * Loads the current user's profile data from Firebase.
+     * Displays the user's name and email on screen.
+     */
     private fun loadProfile() {
         val u = auth.currentUser ?: return
         tvUserEmail.text = u.email ?: ""
@@ -51,29 +69,33 @@ class SettingsActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Displays a dialog allowing the user to edit their profile (first and last name).
+     * Updates the information in Firebase upon confirmation.
+     */
     private fun showEditProfileDialog() {
         val u = auth.currentUser ?: run {
             Toast.makeText(this, "Please sign in", Toast.LENGTH_LONG).show()
             return
         }
 
-        // Inflate small form
-        val view = LayoutInflater.from(this).inflate(android.R.layout.simple_list_item_2, null)
-        // We'll create our own simple layout with two EditTexts:
+        // Create a small form with two EditTexts (for first and last name)
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(24, 12, 24, 0)
         }
+
         val etFirst = EditText(this).apply {
             hint = "First name"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
         }
+
         val etLast = EditText(this).apply {
             hint = "Surname"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
         }
 
-        // Pre-fill with current
+        // Pre-fill the EditTexts with the current name displayed
         etFirst.setText(tvUserName.text.toString().split(" ").firstOrNull() ?: "")
         val parts = tvUserName.text.toString().split(" ")
         if (parts.size > 1) etLast.setText(parts.drop(1).joinToString(" "))
@@ -81,6 +103,7 @@ class SettingsActivity : AppCompatActivity() {
         container.addView(etFirst)
         container.addView(etLast)
 
+        // Show dialog with Confirm/Cancel options
         AlertDialog.Builder(this)
             .setTitle("Edit profile")
             .setView(container)
@@ -92,6 +115,8 @@ class SettingsActivity : AppCompatActivity() {
                     Toast.makeText(this, "First name required", Toast.LENGTH_LONG).show()
                     return@setPositiveButton
                 }
+
+                // Update Firebase with the new name
                 db.child("UserAccounts").child(u.uid)
                     .updateChildren(mapOf("userName" to first, "userSurname" to last))
                     .addOnSuccessListener {
@@ -105,6 +130,10 @@ class SettingsActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * Displays a simple alert stating that a feature is not yet available.
+     * Used for placeholder buttons like biometrics or app rating.
+     */
     private fun showComingSoon(feature: String) {
         AlertDialog.Builder(this)
             .setTitle(feature)
@@ -113,6 +142,9 @@ class SettingsActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * Displays a dialog with support contact information.
+     */
     private fun showSupportDialog() {
         AlertDialog.Builder(this)
             .setTitle("Support Center")
@@ -121,6 +153,10 @@ class SettingsActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * Displays the app's privacy policy in a dialog.
+     * (This is a sample version and can be replaced with a detailed one.)
+     */
     private fun showPrivacyDialog() {
         val text = """
             Photo Clique Privacy Policy (Sample)
@@ -139,9 +175,13 @@ class SettingsActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * Signs out the current user from Firebase Authentication.
+     * Also signs out from Google Sign-In if used, then redirects to the LandingPage.
+     */
     private fun signOut() {
         auth.signOut()
-        // also sign out Google (harmless if not signed in with Google)
+        // Attempt to also sign out Google users (no effect if not applicable)
         try {
             com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(
                 this,

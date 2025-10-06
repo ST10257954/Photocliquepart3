@@ -20,34 +20,40 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
 
+/**
+ * AlbumPage – Displays the contents of a photo album.
+ * Users can view images, upload new ones (with optional filters), and share invite codes.
+ * This activity is used by the album owner.
+ */
 class AlbumPage : AppCompatActivity() {
 
-    // Firebase
+    // --- Firebase ---
     private lateinit var db: DatabaseReference
 
-    // UI
+    // --- UI Components ---
     private lateinit var tvTitle: TextView
     private lateinit var tvEmpty: TextView
     private lateinit var recycler: androidx.recyclerview.widget.RecyclerView
     private lateinit var adapter: AlbumImagesAdapter
 
-    // Album context
+    // --- Album Context ---
     private var albumId: String = ""
     private var joinCode: String = ""
     private var albumName: String = ""
 
-    // --- Dialog state for "Add Images" ---
+    // --- Upload Dialog State ---
     private var uploadDialog: AlertDialog? = null
     private var dialogImageView: ImageView? = null
     private var dialogUploadBtn: Button? = null
     private var dialogDesc: EditText? = null
     private var btnAddFilter: Button? = null
 
+    // --- Image Handling ---
     private var selectedImageUri: Uri? = null
     private var originalBitmap: Bitmap? = null
     private var filteredBitmap: Bitmap? = null
 
-    // Picker used inside the dialog
+    // --- Image Picker ---
     private val pickImageForDialog = registerForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri ->
@@ -67,13 +73,14 @@ class AlbumPage : AppCompatActivity() {
 
         db = FirebaseDatabase.getInstance().reference
 
+        // Retrieve albumId from intent, exit if missing
         albumId = intent.getStringExtra("albumId") ?: ""
         if (albumId.isEmpty()) {
             Toast.makeText(this, "Missing albumId", Toast.LENGTH_LONG).show()
             finish(); return
         }
 
-        // UI refs
+        // Initialize UI references
         tvTitle = findViewById(R.id.tvAlbumTitle)
         tvEmpty = findViewById(R.id.tvEmpty)
 
@@ -81,11 +88,12 @@ class AlbumPage : AppCompatActivity() {
         recycler.layoutManager = GridLayoutManager(this, 2)
         adapter = AlbumImagesAdapter(
             mutableListOf(),
-            onItemClick = { /* optional: preview later */ },
+            onItemClick = { /* Optional: future preview feature */ },
             onMoreClick = { image -> showImageOptions(image) }
         )
         recycler.adapter = adapter
 
+        // Button listeners
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
@@ -98,11 +106,12 @@ class AlbumPage : AppCompatActivity() {
             })
         }
 
+        // Load album data and images
         loadAlbumHeader()
         loadImages()
     }
 
-    // -------- Header (name + join code) --------
+    // -------- Load album name & join code --------
     private fun loadAlbumHeader() {
         db.child("Albums").child(albumId).get()
             .addOnSuccessListener { snap ->
@@ -115,7 +124,7 @@ class AlbumPage : AppCompatActivity() {
             }
     }
 
-    // -------- Load grid of images --------
+    // -------- Load and display all album images --------
     private fun loadImages() {
         db.child("AlbumImages").child(albumId)
             .addListenerForSingleValueEvent(object : ValueEventListener {
@@ -129,13 +138,14 @@ class AlbumPage : AppCompatActivity() {
                     tvEmpty.visibility =
                         if (list.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
                 }
+
                 override fun onCancelled(error: DatabaseError) {
                     Toast.makeText(this@AlbumPage, "Load failed: ${error.message}", Toast.LENGTH_LONG).show()
                 }
             })
     }
 
-    // -------- Invite / Share --------
+    // -------- Share album invite (copy + WhatsApp or chooser) --------
     private fun shareInvite() {
         if (joinCode.isNotEmpty()) {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -146,6 +156,7 @@ class AlbumPage : AppCompatActivity() {
         val deeplink = "https://photoclique.app/join?code=$joinCode"
         val text = "Join my Photo Clique album \"$albumName\" with this code: $joinCode\n$deeplink"
 
+        // Try to share via WhatsApp first, fallback to chooser
         val whatsapp = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, text)
@@ -161,7 +172,7 @@ class AlbumPage : AppCompatActivity() {
         }
     }
 
-    // -------- Upload dialog (with description + filter) --------
+    // -------- Upload Dialog (choose, filter, upload) --------
     private fun showUploadDialog() {
         val view = layoutInflater.inflate(R.layout.dialog_upload_image, null, false)
 
@@ -171,14 +182,17 @@ class AlbumPage : AppCompatActivity() {
         val btnOpenPicker = view.findViewById<Button>(R.id.btnOpenPicker)
         btnAddFilter = view.findViewById(R.id.btnAddFilter)
 
+        // Reset state
         selectedImageUri = null
         originalBitmap = null
         filteredBitmap = null
         dialogUploadBtn?.isEnabled = false
         btnAddFilter?.isEnabled = false
 
+        // Pick image from gallery
         btnOpenPicker.setOnClickListener { pickImageForDialog.launch("image/*") }
 
+        // Open filter dialog
         btnAddFilter?.setOnClickListener {
             val base = filteredBitmap ?: originalBitmap
             if (base == null) {
@@ -188,6 +202,7 @@ class AlbumPage : AppCompatActivity() {
             showFilterDialog(base)
         }
 
+        // Upload selected image (filtered or raw)
         dialogUploadBtn?.setOnClickListener {
             val base = (filteredBitmap ?: originalBitmap)
             val uri = selectedImageUri
@@ -196,12 +211,7 @@ class AlbumPage : AppCompatActivity() {
                 return@setOnClickListener
             }
             val desc = dialogDesc?.text?.toString()?.trim().orEmpty()
-            // If we have a (possibly filtered) Bitmap, upload that.
-            if (base != null) {
-                uploadBitmap(base, desc)
-            } else if (uri != null) {
-                uploadPickedImage(uri, desc)
-            }
+            if (base != null) uploadBitmap(base, desc) else uploadPickedImage(uri!!, desc)
             uploadDialog?.dismiss()
         }
 
@@ -214,7 +224,7 @@ class AlbumPage : AppCompatActivity() {
             }
     }
 
-    // -------- Filter dialog --------
+    // -------- Filter Dialog (apply visual effects) --------
     private fun showFilterDialog(source: Bitmap) {
         val view = layoutInflater.inflate(R.layout.dialog_filter_image, null, false)
         val preview = view.findViewById<ImageView>(R.id.imgPreviewFilter)
@@ -228,6 +238,7 @@ class AlbumPage : AppCompatActivity() {
         var working = source.copy(Bitmap.Config.ARGB_8888, true)
         preview.setImageBitmap(working)
 
+        // Apply filters in real-time
         btnNone.setOnClickListener {
             working = source.copy(Bitmap.Config.ARGB_8888, true)
             preview.setImageBitmap(working)
@@ -241,14 +252,15 @@ class AlbumPage : AppCompatActivity() {
             preview.setImageBitmap(working)
         }
         btnContrast.setOnClickListener {
-            working = applyColorMatrix(source, contrastMatrix(1.3f)) // +30%
+            working = applyColorMatrix(source, contrastMatrix(1.3f))
             preview.setImageBitmap(working)
         }
         btnBright.setOnClickListener {
-            working = applyColorMatrix(source, brightnessMatrix(30f)) // +30 brightness
+            working = applyColorMatrix(source, brightnessMatrix(30f))
             preview.setImageBitmap(working)
         }
 
+        // Apply selected filter and update upload dialog preview
         val dlg = AlertDialog.Builder(this)
             .setView(view)
             .setCancelable(true)
@@ -264,7 +276,7 @@ class AlbumPage : AppCompatActivity() {
         }
     }
 
-    // -------- Image options (per-card three dots) --------
+    // -------- Image Options (delete / download) --------
     private fun showImageOptions(img: AlbumImage) {
         val options = arrayOf("Delete image", "Download image")
         AlertDialog.Builder(this)
@@ -278,6 +290,7 @@ class AlbumPage : AppCompatActivity() {
             .show()
     }
 
+    /** Delete selected image from Firebase */
     private fun deleteImage(img: AlbumImage) {
         if (img.albumImageId.isBlank()) {
             Toast.makeText(this, "Invalid image id", Toast.LENGTH_LONG).show()
@@ -293,9 +306,11 @@ class AlbumPage : AppCompatActivity() {
             }
     }
 
+    /** Download selected image to device storage */
     private fun downloadImage(img: AlbumImage) {
         if (img.imageBase64.isBlank()) {
-            Toast.makeText(this, "No image data", Toast.LENGTH_LONG).show(); return
+            Toast.makeText(this, "No image data", Toast.LENGTH_LONG).show()
+            return
         }
         try {
             val bytes = Base64.decode(img.imageBase64, Base64.DEFAULT)
@@ -305,35 +320,29 @@ class AlbumPage : AppCompatActivity() {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                 put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(
-                        MediaStore.MediaColumns.RELATIVE_PATH,
-                        Environment.DIRECTORY_PICTURES + "/PhotoClique"
-                    )
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/PhotoClique")
                 }
             }
 
-            val uri = contentResolver.insert(
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values
-            ) ?: run {
-                Toast.makeText(this, "Could not create media entry", Toast.LENGTH_LONG).show()
-                return
-            }
+            val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                ?: run {
+                    Toast.makeText(this, "Could not create media entry", Toast.LENGTH_LONG).show()
+                    return
+                }
 
             contentResolver.openOutputStream(uri)?.use { out ->
                 out.write(bytes)
                 out.flush()
             }
-
             Toast.makeText(this, "Saved to Photos", Toast.LENGTH_SHORT).show()
-
         } catch (e: Exception) {
             Toast.makeText(this, "Download failed: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
-    // -------- Upload helpers --------
+    // -------- Upload Helpers --------
     private fun uploadPickedImage(uri: Uri, description: String) {
-        // fallback path if user didn’t apply filter
+        // Handles image upload when no filters are applied
         contentResolver.openInputStream(uri)?.use { input ->
             val bytes = input.readBytes()
             val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
@@ -341,11 +350,13 @@ class AlbumPage : AppCompatActivity() {
         }
     }
 
+    /** Upload filtered bitmap */
     private fun uploadBitmap(bmp: Bitmap, description: String) {
         val base64 = bitmapToBase64(bmp)
         uploadBase64(base64, description)
     }
 
+    /** Common upload method for both paths */
     private fun uploadBase64(base64: String, description: String) {
         val email = FirebaseAuth.getInstance().currentUser?.email ?: "unknown@user"
 
@@ -376,7 +387,7 @@ class AlbumPage : AppCompatActivity() {
             }
     }
 
-    // -------- Helper to log activity events --------
+    /** Logs user activity to Firebase (uploads, joins, etc.) */
     private fun logActivity(type: String, actorEmail: String, message: String) {
         val eventId = db.child("AlbumActivity").child(albumId).push().key
             ?: System.currentTimeMillis().toString()
@@ -392,7 +403,7 @@ class AlbumPage : AppCompatActivity() {
         db.child("AlbumActivity").child(albumId).child(eventId).setValue(ev)
     }
 
-    // -------- Bitmap / Filters utilities --------
+    // -------- Bitmap Utilities / Filter Effects --------
     private fun decodeUriToBitmap(uri: Uri): Bitmap? =
         try { contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } }
         catch (_: Exception) { null }
@@ -412,27 +423,24 @@ class AlbumPage : AppCompatActivity() {
         return out
     }
 
-    private fun bwMatrix(): ColorMatrix {
-        // grayscale
-        return ColorMatrix(floatArrayOf(
-            0.33f, 0.59f, 0.11f, 0f, 0f,
-            0.33f, 0.59f, 0.11f, 0f, 0f,
-            0.33f, 0.59f, 0.11f, 0f, 0f,
-            0f,    0f,    0f,    1f, 0f
-        ))
-    }
+    /** Converts image to grayscale */
+    private fun bwMatrix(): ColorMatrix = ColorMatrix(floatArrayOf(
+        0.33f, 0.59f, 0.11f, 0f, 0f,
+        0.33f, 0.59f, 0.11f, 0f, 0f,
+        0.33f, 0.59f, 0.11f, 0f, 0f,
+        0f,    0f,    0f,    1f, 0f
+    ))
 
-    private fun sepiaMatrix(): ColorMatrix {
-        return ColorMatrix(floatArrayOf(
-            0.393f, 0.769f, 0.189f, 0f, 0f,
-            0.349f, 0.686f, 0.168f, 0f, 0f,
-            0.272f, 0.534f, 0.131f, 0f, 0f,
-            0f,     0f,     0f,     1f, 0f
-        ))
-    }
+    /** Applies sepia tone effect */
+    private fun sepiaMatrix(): ColorMatrix = ColorMatrix(floatArrayOf(
+        0.393f, 0.769f, 0.189f, 0f, 0f,
+        0.349f, 0.686f, 0.168f, 0f, 0f,
+        0.272f, 0.534f, 0.131f, 0f, 0f,
+        0f,     0f,     0f,     1f, 0f
+    ))
 
+    /** Adjusts image contrast */
     private fun contrastMatrix(contrast: Float): ColorMatrix {
-        // contrast >1 increases contrast, <1 decreases
         val scale = contrast
         val translate = (-.5f * scale + .5f) * 255f
         return ColorMatrix(floatArrayOf(
@@ -443,13 +451,11 @@ class AlbumPage : AppCompatActivity() {
         ))
     }
 
-    private fun brightnessMatrix(delta: Float): ColorMatrix {
-        // delta in 0..255
-        return ColorMatrix(floatArrayOf(
-            1f, 0f, 0f, 0f, delta,
-            0f, 1f, 0f, 0f, delta,
-            0f, 0f, 1f, 0f, delta,
-            0f, 0f, 0f, 1f, 0f
-        ))
-    }
+    /** Adjusts image brightness */
+    private fun brightnessMatrix(delta: Float): ColorMatrix = ColorMatrix(floatArrayOf(
+        1f, 0f, 0f, 0f, delta,
+        0f, 1f, 0f, 0f, delta,
+        0f, 0f, 1f, 0f, delta,
+        0f, 0f, 0f, 1f, 0f
+    ))
 }

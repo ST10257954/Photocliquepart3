@@ -13,8 +13,18 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
 import java.io.ByteArrayOutputStream
 
+/**
+ * GuestAlbumPage
+ *
+ * Allows guests to view and contribute to a shared album.
+ * Features:
+ *  - Displays album name and images
+ *  - Allows users to upload new images with optional filters
+ *  - Logs image uploads to the album activity feed
+ */
 class GuestAlbumPage : AppCompatActivity() {
 
+    // --- Firebase + UI components ---
     private lateinit var db: DatabaseReference
     private lateinit var tvTitle: TextView
     private lateinit var tvEmpty: TextView
@@ -24,22 +34,28 @@ class GuestAlbumPage : AppCompatActivity() {
     private var albumId: String = ""
     private var albumName: String = ""
 
-    // Upload dialog state
+    // --- Upload dialog elements ---
     private var uploadDialog: AlertDialog? = null
     private var dialogImageView: ImageView? = null
     private var dialogUploadBtn: Button? = null
     private var dialogDesc: EditText? = null
     private var dialogAddFilterBtn: Button? = null
 
+    // --- Image state ---
     private var selectedImageUri: Uri? = null
     private var originalBitmap: Bitmap? = null
     private var filteredBitmap: Bitmap? = null
 
+    /**
+     * Image picker for the upload dialog.
+     * Lets guests pick a single image from gallery or file browser.
+     */
     private val pickImageForDialog = registerForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri ->
         if (uri != null) {
             selectedImageUri = uri
+            // Decode the selected image to Bitmap
             val bmp = contentResolver.openInputStream(uri)?.use { input ->
                 BitmapFactory.decodeStream(input)
             }
@@ -51,18 +67,21 @@ class GuestAlbumPage : AppCompatActivity() {
         }
     }
 
+    // --- Activity lifecycle ---
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_guest_album_page)
 
         db = FirebaseDatabase.getInstance().reference
 
+        // Retrieve albumId from Intent extras
         albumId = intent.getStringExtra("albumId") ?: ""
         if (albumId.isEmpty()) {
             Toast.makeText(this, "Missing albumId", Toast.LENGTH_LONG).show()
             finish(); return
         }
 
+        // Initialize UI elements
         tvTitle = findViewById(R.id.tvAlbumTitle)
         tvEmpty = findViewById(R.id.tvEmpty)
 
@@ -71,13 +90,20 @@ class GuestAlbumPage : AppCompatActivity() {
         adapter = GuestAlbumImagesAdapter(mutableListOf()) { /* future image actions */ }
         recycler.adapter = adapter
 
+        // Guests cannot access settings
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener { /* no-op for guests */ }
+
+        // "Add Image" button opens upload dialog
         findViewById<Button>(R.id.btnAddImages).setOnClickListener { showUploadDialog() }
 
+        // Load album info and images
         loadAlbumHeader()
         loadImages()
     }
 
+    /**
+     * Loads album name and updates UI header.
+     */
     private fun loadAlbumHeader() {
         db.child("Albums").child(albumId).get()
             .addOnSuccessListener { snap ->
@@ -89,6 +115,10 @@ class GuestAlbumPage : AppCompatActivity() {
             }
     }
 
+    /**
+     * Loads all images belonging to this album from Firebase.
+     * Displays them in descending order of upload time.
+     */
     private fun loadImages() {
         db.child("AlbumImages").child(albumId)
             .addListenerForSingleValueEvent(object : ValueEventListener {
@@ -108,7 +138,16 @@ class GuestAlbumPage : AppCompatActivity() {
             })
     }
 
-    // ---- Upload Dialog (with Add Filter) ----
+    // -------------------------------------------------------------------------
+    //  Upload Dialog Section
+    // -------------------------------------------------------------------------
+
+    /**
+     * Displays the upload dialog allowing guests to:
+     *  - Pick an image
+     *  - Add description
+     *  - Apply filters before uploading
+     */
     private fun showUploadDialog() {
         val view = layoutInflater.inflate(R.layout.dialog_upload_image, null, false)
         dialogImageView   = view.findViewById(R.id.imgPreview)
@@ -117,16 +156,19 @@ class GuestAlbumPage : AppCompatActivity() {
         dialogAddFilterBtn= view.findViewById(R.id.btnAddFilter)
         val btnOpenPicker = view.findViewById<Button>(R.id.btnOpenPicker)
 
+        // Reset dialog state
         selectedImageUri = null
         originalBitmap = null
         filteredBitmap = null
         dialogUploadBtn?.isEnabled = false
         dialogAddFilterBtn?.isEnabled = false
 
+        // Opens image picker
         btnOpenPicker.setOnClickListener {
             pickImageForDialog.launch("image/*")
         }
 
+        // Opens filter dialog for image effects
         dialogAddFilterBtn?.setOnClickListener {
             val bmp = filteredBitmap ?: originalBitmap
             if (bmp == null) {
@@ -139,6 +181,7 @@ class GuestAlbumPage : AppCompatActivity() {
             }
         }
 
+        // Uploads image to Firebase
         dialogUploadBtn?.setOnClickListener {
             val bitmapToSave = filteredBitmap ?: originalBitmap
             if (bitmapToSave == null) {
@@ -150,6 +193,7 @@ class GuestAlbumPage : AppCompatActivity() {
             uploadDialog?.dismiss()
         }
 
+        // Build and display the dialog
         uploadDialog = AlertDialog.Builder(this)
             .setView(view)
             .setCancelable(true)
@@ -159,7 +203,14 @@ class GuestAlbumPage : AppCompatActivity() {
             }
     }
 
-    // ---- Filter dialog (reuses dialog_filter_image.xml) ----
+    // -------------------------------------------------------------------------
+    //  Filter Dialog Section
+    // -------------------------------------------------------------------------
+
+    /**
+     * Opens a dialog that previews and applies filters to an image.
+     * Provides buttons for Black & White, Sepia, Contrast, and Brightness.
+     */
     private fun showFilterDialog(source: Bitmap, onApply: (Bitmap) -> Unit) {
         val v = layoutInflater.inflate(R.layout.dialog_filter_image, null, false)
         val preview = v.findViewById<ImageView>(R.id.imgPreviewFilter)
@@ -173,12 +224,14 @@ class GuestAlbumPage : AppCompatActivity() {
         var working = source.copy(Bitmap.Config.ARGB_8888, true)
         preview.setImageBitmap(working)
 
+        // Helper: applies filter and updates preview
         fun applyAndPreview(f: (Bitmap) -> Bitmap) {
             working.recycle()
             working = f(source)
             preview.setImageBitmap(working)
         }
 
+        // Assign filter buttons
         btnNone.setOnClickListener { applyAndPreview { it } }
         btnBW.setOnClickListener   { applyAndPreview(::applyBlackWhite) }
         btnSep.setOnClickListener  { applyAndPreview(::applySepia) }
@@ -193,13 +246,18 @@ class GuestAlbumPage : AppCompatActivity() {
                 it.show()
             }
 
+        // Apply final filter result and close dialog
         btnApply.setOnClickListener {
             onApply(working)
             dlg.dismiss()
         }
     }
 
-    // ---- Simple filters (software-rendered) ----
+    // -------------------------------------------------------------------------
+    //  Filter Implementations
+    // -------------------------------------------------------------------------
+
+    /** Converts the image to black & white using a desaturation filter. */
     private fun applyBlackWhite(src: Bitmap): Bitmap {
         val bmp = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
@@ -211,6 +269,7 @@ class GuestAlbumPage : AppCompatActivity() {
         return bmp
     }
 
+    /** Applies a warm sepia tone effect to the image. */
     private fun applySepia(src: Bitmap): Bitmap {
         val bmp = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
@@ -228,6 +287,7 @@ class GuestAlbumPage : AppCompatActivity() {
         return bmp
     }
 
+    /** Adjusts image contrast by scaling pixel brightness values. */
     private fun applyContrast(src: Bitmap, contrast: Float): Bitmap {
         val scale = contrast
         val translate = (-.5f * scale + .5f) * 255f
@@ -246,6 +306,7 @@ class GuestAlbumPage : AppCompatActivity() {
         return out
     }
 
+    /** Increases brightness by adding a constant offset to RGB channels. */
     private fun applyBrightness(src: Bitmap, delta: Int): Bitmap {
         val cm = ColorMatrix(
             floatArrayOf(
@@ -262,10 +323,19 @@ class GuestAlbumPage : AppCompatActivity() {
         return out
     }
 
-    // ---- Upload bitmap (Base64) + activity log ----
+    // -------------------------------------------------------------------------
+    //  Firebase Upload + Activity Logging
+    // -------------------------------------------------------------------------
+
+    /**
+     * Uploads a bitmap image to Firebase Realtime Database.
+     * Encodes it as Base64 and saves metadata (description, uploader, timestamp).
+     * Also logs the action in the album activity feed.
+     */
     private fun uploadBitmap(bitmap: Bitmap, description: String) {
         val email = FirebaseAuth.getInstance().currentUser?.email ?: "unknown@user"
 
+        // Compress bitmap to JPEG and encode as Base64
         val bytes = ByteArrayOutputStream().use { bos ->
             bitmap.compress(Bitmap.CompressFormat.JPEG, 90, bos)
             bos.toByteArray()
@@ -284,6 +354,7 @@ class GuestAlbumPage : AppCompatActivity() {
             createdAt = System.currentTimeMillis()
         )
 
+        // Save to /AlbumImages/{albumId}/{imageId}
         db.child("AlbumImages").child(albumId).child(imageId).setValue(img)
             .addOnSuccessListener {
                 Toast.makeText(this, "Image added", Toast.LENGTH_SHORT).show()
@@ -299,6 +370,9 @@ class GuestAlbumPage : AppCompatActivity() {
             }
     }
 
+    /**
+     * Logs an album-related event (e.g., upload) under /AlbumActivity/{albumId}.
+     */
     private fun logActivity(type: String, actorEmail: String, message: String) {
         val eventId = db.child("AlbumActivity").child(albumId).push().key
             ?: System.currentTimeMillis().toString()

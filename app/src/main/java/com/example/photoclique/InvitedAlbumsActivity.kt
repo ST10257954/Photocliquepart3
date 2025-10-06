@@ -11,8 +11,18 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
 
+/**
+ * InvitedAlbumsActivity
+ *
+ * Shows albums the current user has joined (not owned).
+ * - Loads membership list from /UserMemberships/{uid}
+ * - Resolves each albumId to an Album from /Albums
+ * - Allows joining an album by entering a join code
+ * - Logs a "join" event to /AlbumActivity/{albumId} so the owner can see activity
+ */
 class InvitedAlbumsActivity : AppCompatActivity() {
 
+    // --- UI + Firebase ---
     private lateinit var recycler: RecyclerView
     private lateinit var adapter: AlbumsAdapter
     private lateinit var tvEmpty: TextView
@@ -22,10 +32,12 @@ class InvitedAlbumsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_invited_albums)
 
+        // Recycler + adapter setup
         recycler = findViewById(R.id.recyclerInvited)
         tvEmpty = findViewById(R.id.tvEmptyInvited)
-
         recycler.layoutManager = LinearLayoutManager(this)
+
+        // Tapping an invited album opens it in Guest view
         adapter = AlbumsAdapter(mutableListOf()) { album ->
             val i = Intent(this, GuestAlbumPage::class.java)
             i.putExtra("albumId", album.albumId)
@@ -33,11 +45,17 @@ class InvitedAlbumsActivity : AppCompatActivity() {
         }
         recycler.adapter = adapter
 
+        // Join album by code
         findViewById<Button>(R.id.btnJoinAlbum).setOnClickListener { showJoinDialog() }
 
+        // Initial load of memberships
         loadInvitedAlbums()
     }
 
+    /**
+     * Loads album IDs from /UserMemberships/{uid} for the current user,
+     * then fetches each album document from /Albums and displays them.
+     */
     private fun loadInvitedAlbums() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid
         if (uid == null) {
@@ -45,14 +63,17 @@ class InvitedAlbumsActivity : AppCompatActivity() {
             finish(); return
         }
 
+        // Get all albumIds this user has joined
         db.child("UserMemberships").child(uid).get()
             .addOnSuccessListener { snap ->
+                // Empty membership → show "no data" state
                 if (!snap.hasChildren()) {
                     adapter.replaceAll(emptyList())
                     tvEmpty.visibility = View.VISIBLE
                     return@addOnSuccessListener
                 }
 
+                // Collect album IDs and resolve each to an Album object
                 val albumIds = snap.children.mapNotNull { it.key }
                 if (albumIds.isEmpty()) {
                     adapter.replaceAll(emptyList())
@@ -68,6 +89,7 @@ class InvitedAlbumsActivity : AppCompatActivity() {
                             aSnap.getValue(Album::class.java)?.let(results::add)
                         }
                         .addOnCompleteListener {
+                            // When all fetches complete, sort and render
                             fetched++
                             if (fetched == albumIds.size) {
                                 results.sortByDescending { it.createdAt }
@@ -82,6 +104,10 @@ class InvitedAlbumsActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Shows a simple dialog with a text field to enter a join code,
+     * then calls joinByCode() on confirm.
+     */
     private fun showJoinDialog() {
         val view = layoutInflater.inflate(R.layout.dialog_join_album, null)
         val etCode = view.findViewById<EditText>(R.id.etJoinCode)
@@ -101,6 +127,7 @@ class InvitedAlbumsActivity : AppCompatActivity() {
                 etCode.error = "Enter the invitation code"
                 return@setOnClickListener
             }
+            // Attempt join by code and refresh list on success
             joinByCode(code) { success, message ->
                 Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 if (success) {
@@ -111,7 +138,12 @@ class InvitedAlbumsActivity : AppCompatActivity() {
         }
     }
 
-    /** Looks up album by join code, writes membership, then logs AlbumActivity */
+    /**
+     * Looks up an album by its join code, writes membership in:
+     *  - /AlbumMembers/{albumId}/{uid}
+     *  - /UserMemberships/{uid}/{albumId}
+     * then logs an AlbumActivity "join" event so the owner sees it.
+     */
     private fun joinByCode(code: String, cb: (Boolean, String) -> Unit) {
         val user = FirebaseAuth.getInstance().currentUser
         if (user == null) { cb(false, "Please sign in."); return }
@@ -119,7 +151,7 @@ class InvitedAlbumsActivity : AppCompatActivity() {
         val email = user.email ?: "unknown@user"
         val now = System.currentTimeMillis()
 
-        // 1) Find the album with this code
+        // 1) Find album by join code
         db.child("Albums").orderByChild("joinCode").equalTo(code)
             .get()
             .addOnSuccessListener { snap ->
@@ -129,7 +161,7 @@ class InvitedAlbumsActivity : AppCompatActivity() {
                 val albumNode = snap.children.first()
                 val albumId = albumNode.key ?: return@addOnSuccessListener
 
-                // (Optional) avoid duplicate joins/logs
+                // Avoid duplicate memberships/logs if already joined
                 db.child("UserMemberships").child(uid).child(albumId).get()
                     .addOnSuccessListener { already ->
                         if (already.exists()) {
@@ -137,7 +169,7 @@ class InvitedAlbumsActivity : AppCompatActivity() {
                             return@addOnSuccessListener
                         }
 
-                        // 2) Fan-out membership writes
+                        // 2) Fan-out updates to both membership trees
                         val updates = hashMapOf<String, Any>(
                             "AlbumMembers/$albumId/$uid" to mapOf(
                                 "email" to email,
@@ -153,7 +185,7 @@ class InvitedAlbumsActivity : AppCompatActivity() {
 
                         db.updateChildren(updates)
                             .addOnSuccessListener {
-                                // 3) Log AlbumActivity event so owner sees it
+                                // 3) Log activity event for the owner
                                 val eventId = db.child("AlbumActivity").child(albumId).push().key
                                     ?: System.currentTimeMillis().toString()
 

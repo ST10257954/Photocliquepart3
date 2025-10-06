@@ -16,12 +16,23 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.auth.*
 import com.google.firebase.database.FirebaseDatabase
 
+/**
+ * CreateAccount
+ *
+ * Lets users register with email/password OR sign up with Google.
+ * On success, a profile is stored under Realtime DB: /UserAccounts/{uid}.
+ */
 class CreateAccount : AppCompatActivity() {
 
+    // Firebase Auth instance and Google Sign-In client
     private lateinit var auth: FirebaseAuth
     private lateinit var gClient: GoogleSignInClient
 
-    // Google activity result launcher
+    /**
+     * Activity Result API launcher for Google Sign-In Intent.
+     * Receives the result intent, extracts the Google account and ID token,
+     * then authenticates with Firebase.
+     */
     private val googleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -41,19 +52,27 @@ class CreateAccount : AppCompatActivity() {
         }
     }
 
+    /**
+     * Standard Android lifecycle callback.
+     * - Sets layout
+     * - Initializes FirebaseAuth and GoogleSignInClient
+     * - Wires up UI events for both email/password and Google sign-up flows
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_create_account)
 
         auth = FirebaseAuth.getInstance()
 
-        // --- Google Sign-In config (uses default_web_client_id from google-services.json) ---
+        // Configure Google Sign-In to request the user's ID token and email.
+        // default_web_client_id is generated from google-services.json
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestEmail()
             .requestIdToken(getString(R.string.default_web_client_id))
             .build()
         gClient = GoogleSignIn.getClient(this, gso)
 
+        // --- UI references ---
         val etFirst = findViewById<TextInputEditText>(R.id.etFirstName)
         val etLast = findViewById<TextInputEditText>(R.id.etLastName)
         val etEmail = findViewById<TextInputEditText>(R.id.etEmail)
@@ -64,7 +83,12 @@ class CreateAccount : AppCompatActivity() {
         val btnGoogle = findViewById<Button>(R.id.btnGoogleSignUp)
         val progress = findViewById<ProgressBar>(R.id.progress)
 
-        // ---------------- Email/Password sign-up (unchanged) ----------------
+        /**
+         * Email/Password sign-up:
+         * - Validates inputs
+         * - Creates FirebaseAuth user
+         * - Writes a profile document under /UserAccounts/{uid}
+         */
         btnSignUp.setOnClickListener {
             val first = etFirst.text?.toString()?.trim().orEmpty()
             val last = etLast.text?.toString()?.trim().orEmpty()
@@ -72,7 +96,7 @@ class CreateAccount : AppCompatActivity() {
             val pass = etPass.text?.toString()?.trim().orEmpty()
             val repeat = etRepeat.text?.toString()?.trim().orEmpty()
 
-            // validate
+            // Basic validation
             if (first.isEmpty()) { etFirst.error = "Required"; return@setOnClickListener }
             if (last.isEmpty()) { etLast.error = "Required"; return@setOnClickListener }
             if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) { etEmail.error = "Invalid email"; return@setOnClickListener }
@@ -86,11 +110,13 @@ class CreateAccount : AppCompatActivity() {
             auth.createUserWithEmailAndPassword(email, pass)
                 .addOnSuccessListener { result ->
                     val uid = result.user?.uid ?: return@addOnSuccessListener run {
+                        // Very unlikely, but handle gracefully
                         btnSignUp.isEnabled = true
                         progress.visibility = View.GONE
                         toast("Signup failed: missing UID")
                     }
 
+                    // Profile payload to store in Realtime Database
                     val profile = mapOf(
                         "userID" to uid,
                         "userName" to first,
@@ -99,6 +125,8 @@ class CreateAccount : AppCompatActivity() {
                         "authProvider" to "password",
                         "createdAt" to System.currentTimeMillis()
                     )
+
+                    // Persist profile to /UserAccounts/{uid}
                     FirebaseDatabase.getInstance()
                         .getReference("UserAccounts")
                         .child(uid)
@@ -107,7 +135,7 @@ class CreateAccount : AppCompatActivity() {
                             btnSignUp.isEnabled = true
                             progress.visibility = View.GONE
                             toast("Account created 🎉")
-                            finish()
+                            finish() // return to previous screen
                         }
                         .addOnFailureListener { e ->
                             btnSignUp.isEnabled = true
@@ -122,20 +150,29 @@ class CreateAccount : AppCompatActivity() {
                 }
         }
 
-        // ---------------- Google Sign-UP button ----------------
+        /**
+         * Google Sign-Up:
+         * - Ensures Terms are accepted
+         * - Launches the Google account picker
+         * - The result is handled in googleLauncher above
+         */
         btnGoogle.setOnClickListener {
             if (!cbTerms.isChecked) {
                 toast("Please accept Terms & Conditions")
                 return@setOnClickListener
             }
-            // Optional: ensure user can pick account each time
+            // Optional: sign out to force account chooser every time
             gClient.signOut().addOnCompleteListener {
                 googleLauncher.launch(gClient.signInIntent)
             }
         }
     }
 
-    // Sign in (or sign up) to Firebase with Google, then write profile to DB if missing
+    /**
+     * Authenticates with Firebase using the Google ID token.
+     * If the user profile doesn't exist in Realtime DB, it is created.
+     * Otherwise the user is simply signed in and taken home.
+     */
     private fun firebaseAuthWithGoogle(idToken: String) {
         val credential = GoogleAuthProvider.getCredential(idToken, null)
         auth.signInWithCredential(credential)
@@ -146,46 +183,46 @@ class CreateAccount : AppCompatActivity() {
                     return@addOnSuccessListener
                 }
 
-                // If this email already existed with password, Firebase may throw collision BEFORE this point.
-                // Since we reached here, credential is accepted and user is signed in.
-
                 val uid = user.uid
+                // Split displayName into first/last (best-effort)
                 val display = (user.displayName ?: "").trim()
                 val parts = if (display.isNotEmpty()) display.split(" ", limit = 2) else emptyList()
                 val first = parts.getOrNull(0) ?: ""
                 val last = parts.getOrNull(1) ?: ""
 
+                // Check if profile exists; if not, create it
                 val dbRef = FirebaseDatabase.getInstance().getReference("UserAccounts").child(uid)
-                dbRef.get().addOnSuccessListener { snap ->
-                    if (!snap.exists()) {
-                        val profile = mapOf(
-                            "userID" to uid,
-                            "userName" to first,
-                            "userSurname" to last,
-                            "userEmail" to (user.email ?: ""),
-                            "authProvider" to "google",
-                            "createdAt" to System.currentTimeMillis()
-                        )
-                        dbRef.setValue(profile)
-                            .addOnCompleteListener {
-                                toast("Signed up with Google ✅")
-                                goHome()
-                            }
-                    } else {
-                        // Already had a profile
+                dbRef.get()
+                    .addOnSuccessListener { snap ->
+                        if (!snap.exists()) {
+                            val profile = mapOf(
+                                "userID" to uid,
+                                "userName" to first,
+                                "userSurname" to last,
+                                "userEmail" to (user.email ?: ""),
+                                "authProvider" to "google",
+                                "createdAt" to System.currentTimeMillis()
+                            )
+                            dbRef.setValue(profile)
+                                .addOnCompleteListener {
+                                    toast("Signed up with Google ✅")
+                                    goHome()
+                                }
+                        } else {
+                            // Already had a profile—just sign in
+                            toast("Signed in with Google ✅")
+                            goHome()
+                        }
+                    }
+                    .addOnFailureListener {
+                        // If DB read fails, still proceed—user is already authenticated
                         toast("Signed in with Google ✅")
                         goHome()
                     }
-                }.addOnFailureListener {
-                    // If read failed, still proceed (user is signed-in)
-                    toast("Signed in with Google ✅")
-                    goHome()
-                }
             }
             .addOnFailureListener { e ->
+                // If email already exists with a different provider (like password), Firebase throws a collision
                 if (e is FirebaseAuthUserCollisionException) {
-                    // An account already exists with same email but different provider (likely password).
-                    // Suggest using Sign In with Google (on Sign In screen) or linking flows in settings.
                     toast("This email already exists. Please use Sign In with Google.")
                 } else {
                     toast("Google sign-in failed: ${e.message}")
@@ -193,10 +230,12 @@ class CreateAccount : AppCompatActivity() {
             }
     }
 
+    /** Navigates to the Home screen and finishes this activity. */
     private fun goHome() {
         startActivity(Intent(this, HomePage::class.java))
         finish()
     }
 
+    /** Small helper for toasts. */
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 }
