@@ -26,21 +26,21 @@
             android:layout_width="0dp" android:layout_height="48dp"
             android:layout_weight="1"
             android:minWidth="48dp" android:minHeight="48dp"
-            android:text="None" android:paddingHorizontal="8dp"/>
+            android:text="No Filter" android:paddingHorizontal="8dp"/>
 
         <Button
             android:id="@+id/btnBW"
             android:layout_width="0dp" android:layout_height="48dp"
             android:layout_weight="1" android:layout_marginStart="8dp"
             android:minWidth="48dp" android:minHeight="48dp"
-            android:text="BW" android:paddingHorizontal="8dp"/>
+            android:text="Black and White" android:paddingHorizontal="8dp"/>
 
         <Button
             android:id="@+id/btnSepia"
             android:layout_width="0dp" android:layout_height="48dp"
             android:layout_weight="1" android:layout_marginStart="8dp"
             android:minWidth="48dp" android:minHeight="48dp"
-            android:text="Sepia" android:paddingHorizontal="8dp"/>
+            android:text="Sepia Filter" android:paddingHorizontal="8dp"/>
     </LinearLayout>
 
     <!-- Row 2 -->
@@ -54,14 +54,14 @@
             android:layout_width="0dp" android:layout_height="48dp"
             android:layout_weight="1"
             android:minWidth="48dp" android:minHeight="48dp"
-            android:text="Contrast+" android:paddingHorizontal="8dp"/>
+            android:text="Contrast Increase" android:paddingHorizontal="8dp"/>
 
         <Button
             android:id="@+id/btnBright"
             android:layout_width="0dp" android:layout_height="48dp"
             android:layout_weight="1" android:layout_marginStart="8dp"
             android:minWidth="48dp" android:minHeight="48dp"
-            android:text="Bright+" android:paddingHorizontal="8dp"/>
+            android:text="Brightness Increase" android:paddingHorizontal="8dp"/>
     </LinearLayout>
 
     <Button
