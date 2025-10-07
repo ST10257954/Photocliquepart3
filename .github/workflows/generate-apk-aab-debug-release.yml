@@ -1,0 +1,84 @@
+name: Android CI (Unit tests + APK/AAB artifacts)
+
+on:
+  push:
+    branches: [ "main", "master", "release/**" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+env:
+  main_project_module: app
+  JAVA_VERSION: '17'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'gradle'
+
+      - name: Setup Gradle
+        uses: gradle/gradle-build-action@v2
+
+      - name: Grant gradlew execute permission
+        run: chmod +x ./gradlew
+
+      # OPTIONAL: restore google-services.json for Firebase builds
+      # 1) Create a GitHub secret named ANDROID_GOOGLE_SERVICES_JSON that contains
+      #    the *base64-encoded* content of app/google-services.json
+      # 2) This step writes it back so the plugin builds in CI
+      - name: Restore google-services.json (optional)
+        if: env.ANDROID_GOOGLE_SERVICES_JSON != ''
+        env:
+          ANDROID_GOOGLE_SERVICES_JSON: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON }}
+        run: |
+          echo "$ANDROID_GOOGLE_SERVICES_JSON" | base64 -d > ${{ env.main_project_module }}/google-services.json
+          echo "google-services.json restored"
+
+      # Unit tests (no emulator needed)
+      - name: Run unit tests
+        run: ./gradlew test --stacktrace
+
+      # Lint is optional, but handy
+      - name: Run Android Lint
+        run: ./gradlew lint
+
+      # Build debug APK (fast path for installs)
+      - name: Assemble debug APK
+        run: ./gradlew ${{ env.main_project_module }}:assembleDebug --stacktrace
+
+      # Build release AAB (will work if signing is configured; otherwise skip this step)
+      - name: Bundle release AAB
+        run: ./gradlew ${{ env.main_project_module }}:bundleRelease --stacktrace
+
+      # ---- Artifacts ----
+      - name: Upload unit test report (HTML)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: |
+            ${{ env.main_project_module }}/build/reports/tests/testDebugUnitTest/**
+            ${{ env.main_project_module }}/build/reports/tests/testReleaseUnitTest/**
+
+      - name: Upload APK (debug)
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: ${{ env.main_project_module }}/build/outputs/apk/debug/*.apk
+
+      - name: Upload AAB (release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: ${{ env.main_project_module }}/build/outputs/bundle/release/*.aab
