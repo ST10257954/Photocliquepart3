@@ -34,10 +34,6 @@ class HomePage : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home_page)
 
-        // ---------------------------------------------------------------------
-        //  Header / Navigation Buttons
-        // ---------------------------------------------------------------------
-
         // Opens Settings page
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
@@ -53,9 +49,6 @@ class HomePage : AppCompatActivity() {
             startActivity(Intent(this, InvitedAlbumsActivity::class.java))
         }
 
-        // ---------------------------------------------------------------------
-        //  RecyclerView setup
-        // ---------------------------------------------------------------------
 
         recycler = findViewById(R.id.recyclerAlbums)
         recycler.layoutManager = LinearLayoutManager(this)

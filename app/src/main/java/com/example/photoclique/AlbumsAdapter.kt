@@ -10,11 +10,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
 /**
- * AlbumsAdapter
- *
- * A RecyclerView adapter responsible for displaying a list of user-created albums
- * in the Home Page and Invited Albums screens.
- *
+ * AlbumsAdapter...
  * Each album item shows:
  *  - The album cover image (decoded from Base64)
  *  - The album name

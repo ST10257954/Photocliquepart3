@@ -64,6 +64,7 @@ class AlbumActivityPage : AppCompatActivity() {
      * Loads all activity events for the album and listens for live updates.
      * Displays events in reverse chronological order (newest first).
      */
+    /**(Agarwal, 2024)*/
     private fun loadActivity() {
         db.child("AlbumActivity").child(albumId)
             .orderByChild("createdAt")
@@ -97,3 +98,9 @@ class AlbumActivityPage : AppCompatActivity() {
             })
     }
 }
+//References
+//Agarwal, S., 2024. Firebase REST API: Loading & Querying Data Simplified 101. [Online]
+//Available at: https://hevodata.com/learn/firebase-rest-api/
+//[Accessed 27 September 2025].
+
+

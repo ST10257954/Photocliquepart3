@@ -138,9 +138,6 @@ class GuestAlbumPage : AppCompatActivity() {
             })
     }
 
-    // -------------------------------------------------------------------------
-    //  Upload Dialog Section
-    // -------------------------------------------------------------------------
 
     /**
      * Displays the upload dialog allowing guests to:
@@ -202,11 +199,6 @@ class GuestAlbumPage : AppCompatActivity() {
                 it.show()
             }
     }
-
-    // -------------------------------------------------------------------------
-    //  Filter Dialog Section
-    // -------------------------------------------------------------------------
-
     /**
      * Opens a dialog that previews and applies filters to an image.
      * Provides buttons for Black & White, Sepia, Contrast, and Brightness.
@@ -253,9 +245,6 @@ class GuestAlbumPage : AppCompatActivity() {
         }
     }
 
-    // -------------------------------------------------------------------------
-    //  Filter Implementations
-    // -------------------------------------------------------------------------
 
     /** Converts the image to black & white using a desaturation filter. */
     private fun applyBlackWhite(src: Bitmap): Bitmap {
@@ -270,6 +259,7 @@ class GuestAlbumPage : AppCompatActivity() {
     }
 
     /** Applies a warm sepia tone effect to the image. */
+    /**(Stack Overflow, 2021)*/
     private fun applySepia(src: Bitmap): Bitmap {
         val bmp = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
@@ -388,3 +378,9 @@ class GuestAlbumPage : AppCompatActivity() {
         db.child("AlbumActivity").child(albumId).child(eventId).setValue(ev)
     }
 }
+//References
+//Stack Overflow, 2021. How to show Image in black and white in android compose. [Online]
+//Available at: https://stackoverflow.com/questions/65103695/how-to-show-image-in-black-and-white-in-android-compose
+//[Accessed 30 September 2025].
+
+

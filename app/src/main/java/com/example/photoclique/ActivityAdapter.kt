@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 
 /**
  * Adapter class for displaying album activity events in a RecyclerView.
- * Each item represents an action performed in the album (e.g., user joined, photo uploaded).
+ * Each item represents an action performed in the album.
  */
 class ActivityAdapter(
     private val items: MutableList<AlbumActivityEvent>
@@ -38,7 +38,7 @@ class ActivityAdapter(
     override fun onBindViewHolder(h: VH, position: Int) {
         val it = items[position]
         h.msg.text = it.message
-        // Converts timestamp to a human-readable "time ago" format (e.g., "5 min ago")
+        // Converts timestamp to a human-readable "time ago" format.
         h.time.text = DateUtils.getRelativeTimeSpanString(it.createdAt)
     }
 

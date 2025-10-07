@@ -1,7 +1,7 @@
 package com.example.photoclique
 
 /**
- * Data class representing a single image (photo) uploaded to an album.
+ * Data class representing a single image uploaded to an album.
  * Each image is linked to a specific album and contains metadata
  * about the uploader, description, and creation time.
  */

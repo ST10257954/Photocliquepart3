@@ -65,6 +65,7 @@ class CreateAlbums : AppCompatActivity() {
             }
         }
 
+    /**(Ahmed, 2023)*/
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_create_albums)
@@ -173,9 +174,9 @@ class CreateAlbums : AppCompatActivity() {
     /**
      * Compresses a bitmap to JPEG and encodes it to a Base64 string.
      * @param quality 0–100 JPEG quality (default: 70)
-     
+
      */
-    private fun encodeBase64Jpeg(bitmap: Bitmap, quali ty: Int = 70): String {
+    private fun encodeBase64Jpeg(bitmap: Bitmap, quality: Int = 70): String {
         val baos = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, quality, baos)
         val bytes = baos.toByteArray()
@@ -205,3 +206,10 @@ class CreateAlbums : AppCompatActivity() {
     private fun toast(msg: String) =
         Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 }
+
+//References
+//Ahmed, A., 2023. Uploading Images to Firebase Database in Android using Kotlin: Step-by-Step Tutorial. [Online]
+//Available at: https://medium.com/@aahsanaahmed26/uploading-images-to-firebase-database-in-android-using-kotlin-step-by-step-tutorial-7202f2664022
+//[Accessed 29 September 2025].
+
+

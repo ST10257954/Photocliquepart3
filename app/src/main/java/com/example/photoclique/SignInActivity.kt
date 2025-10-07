@@ -36,6 +36,7 @@ class SignInActivity : AppCompatActivity() {
      * This handles the result of the Google sign-in flow and exchanges
      * the returned ID token for Firebase credentials.
      */
+    /** (Firebase, n.d) */
     private val googleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -122,6 +123,7 @@ class SignInActivity : AppCompatActivity() {
             }
     }
 
+    /**(Softacom Information , 2024)*/
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_sign_in)
@@ -199,3 +201,13 @@ class SignInActivity : AppCompatActivity() {
         finish()
     }
 }
+
+//References
+//Firebase, n.d. Authenticate with Google on Android. [Online]
+//Available at: https://firebase.google.com/docs/auth/android/google-signin
+//[Accessed 26 September 2025].
+//Softacom Information , 2024. How To Use The Firebase API To Add, Read, and Delete Data In A Realtime Document-Oriented Database. [Online]
+//Available at: https://blogs.embarcadero.com/how-to-use-the-firebase-api-to-add-read-and-delete-data-in-a-realtime-document-oriented-database/
+//[Accessed 26 September 2025].
+
+

@@ -22,6 +22,7 @@ import com.google.firebase.database.FirebaseDatabase
  * Lets users register with email/password OR sign up with Google.
  * On success, a profile is stored under Realtime DB: /UserAccounts/{uid}.
  */
+/**(Firebase, n.d)*/
 class CreateAccount : AppCompatActivity() {
 
     // Firebase Auth instance and Google Sign-In client
@@ -173,6 +174,7 @@ class CreateAccount : AppCompatActivity() {
      * If the user profile doesn't exist in Realtime DB, it is created.
      * Otherwise the user is simply signed in and taken home.
      */
+    /**(Firebase, n.d)*/
     private fun firebaseAuthWithGoogle(idToken: String) {
         val credential = GoogleAuthProvider.getCredential(idToken, null)
         auth.signInWithCredential(credential)
@@ -239,3 +241,10 @@ class CreateAccount : AppCompatActivity() {
     /** Small helper for toasts. */
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 }
+
+//References
+//Firebase, n.d. Authenticate with Google on Android. [Online]
+//Available at: https://firebase.google.com/docs/auth/android/google-signin
+//[Accessed 26 September 2025].
+
+

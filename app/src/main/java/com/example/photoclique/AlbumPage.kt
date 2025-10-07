@@ -66,7 +66,7 @@ class AlbumPage : AppCompatActivity() {
             btnAddFilter?.isEnabled = originalBitmap != null
         }
     }
-
+    /**(Android Developers, n.d)*/
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_album_page)
@@ -388,6 +388,7 @@ class AlbumPage : AppCompatActivity() {
     }
 
     /** Logs user activity to Firebase (uploads, joins, etc.) */
+    /**(Chugh, 2022)*/
     private fun logActivity(type: String, actorEmail: String, message: String) {
         val eventId = db.child("AlbumActivity").child(albumId).push().key
             ?: System.currentTimeMillis().toString()
@@ -459,3 +460,13 @@ class AlbumPage : AppCompatActivity() {
         0f, 0f, 0f, 1f, 0f
     ))
 }
+
+//References
+//Android Developers, n.d. The activity lifecycle. [Online]
+//Available at: https://developer.android.com/guide/components/activities/activity-lifecycle
+//[Accessed 26 September 2025].
+//Chugh, A., 2022. Kotlin Visibility Modifiers - public, protected, internal, private. [Online]
+//Available at: https://www.digitalocean.com/community/tutorials/kotlin-visibility-modifiers-public-protected-internal-private
+//[Accessed 28 September 2025].
+
+
