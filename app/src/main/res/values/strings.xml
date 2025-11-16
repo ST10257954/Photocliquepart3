@@ -1,9 +1,29 @@
 <resources>
     <string name="app_name">PhotoClique</string>
 
+    <!-- Landing / Auth -->
     <string name="new_to">New to PhotoClique?</string>
-    <string name="create_account">CREATE ACCOUNT</string>
+    <string name="create_account">Create Account</string>
     <string name="existing_account">Existing PhotoClique Account?</string>
     <string name="sign_in">Sign In</string>
     <string name="terms_privacy">Terms and Conditions | Privacy Policy</string>
+
+    <!-- Register/Login -->
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="login">Login</string>
+    <string name="register">Register</string>
+
+    <!-- Home / Albums -->
+    <string name="home_title">Home</string>
+    <string name="my_albums">My Albums</string>
+    <string name="create_album">Create Album</string>
+    <string name="join_album">Join Album</string>
+    <string name="upload_photo">Upload Photo</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="language">Language</string>
+    <string name="logout">Logout</string>
 </resources>

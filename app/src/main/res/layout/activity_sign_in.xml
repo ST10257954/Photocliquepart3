@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -32,9 +33,9 @@
                 android:textStyle="bold"
                 android:layout_marginBottom="8dp"/>
 
-            <!-- Link to Sign up -->
+            <!-- Link to Sign up (id matches SignInActivity: tvCreateAccount) -->
             <TextView
-                android:id="@+id/tvGoToSignUp"
+                android:id="@+id/tvCreateAccount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Don’t have an account? Sign up"
@@ -65,15 +66,16 @@
                 android:padding="12dp"
                 android:textColor="@android:color/black"
                 android:layout_marginBottom="8dp"/>
+
+            <!-- Continue with Google -->
             <Button
                 android:id="@+id/btnGoogle"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:text="Continue with Google"
                 android:textAllCaps="false"
-                android:layout_marginTop="12dp"/>
-
-
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="16dp"/>
 
             <!-- Forgot password -->
             <TextView
@@ -85,8 +87,6 @@
                 android:textSize="14sp"
                 android:layout_marginBottom="24dp"/>
 
-
-
             <!-- Sign In Button -->
             <Button
                 android:id="@+id/btnSignIn"
@@ -95,7 +95,28 @@
                 android:text="Sign In"
                 android:backgroundTint="@android:color/holo_blue_light"
                 android:textColor="@android:color/white"
-                android:padding="12dp"/>
+                android:padding="12dp"
+                android:layout_marginBottom="12dp"/>
+
+            <!-- Fingerprint Sign In Button -->
+            <Button
+                android:id="@+id/btnFingerprintSignIn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Sign in with fingerprint"
+                android:textAllCaps="false"
+                android:padding="12dp"
+                android:layout_marginBottom="16dp"/>
+
+            <!-- Progress bar (shown during sign-in) -->
+            <ProgressBar
+                android:id="@+id/progressBar"
+                style="?android:attr/progressBarStyle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp"
+                android:visibility="gone"
+                android:layout_gravity="center"/>
 
         </LinearLayout>
     </ScrollView>
