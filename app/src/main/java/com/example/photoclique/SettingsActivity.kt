@@ -11,6 +11,8 @@ import androidx.biometric.BiometricPrompt
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 
 class SettingsActivity : AppCompatActivity() {
 
@@ -24,22 +26,6 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
-        // ---------------------------------------------------------
-        // LOAD LANGUAGE BEFORE EVERYTHING ELSE (FIXED)
-        // ---------------------------------------------------------
-        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
-        val lang = prefs.getString("language", "en") ?: "en"
-
-        val locale = java.util.Locale(lang)
-        java.util.Locale.setDefault(locale)
-
-        val config = resources.configuration
-        config.setLocale(locale)
-        config.setLayoutDirection(locale)     // <-- IMPORTANT FIX
-        @Suppress("DEPRECATION")
-        resources.updateConfiguration(config, resources.displayMetrics)
-
-        // Continue activity creation
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 
@@ -61,9 +47,9 @@ class SettingsActivity : AppCompatActivity() {
             onBiometricsClicked(btnBiometrics)
         }
 
-        // ---------------------------------------------------------
-        // CHANGE LANGUAGE (FIXED RESTART + NO GLITCH)
-        // ---------------------------------------------------------
+        // ---------------------------------------------------------------------
+        // 🌍 FIXED WORKING LANGUAGE SWITCHER (NEW ANDROID 13+ OFFICIAL API)
+        // ---------------------------------------------------------------------
         findViewById<Button>(R.id.btnLanguage).setOnClickListener {
 
             val languages = arrayOf("English", "Zulu", "Afrikaans")
@@ -75,13 +61,15 @@ class SettingsActivity : AppCompatActivity() {
 
                     val selectedCode = codes[which]
 
+                    // Save to SharedPreferences
+                    val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
                     prefs.edit().putString("language", selectedCode).apply()
 
-                    // Restart with NO animation
-                    val intent = intent
-                    finish()
-                    startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
-                    overridePendingTransition(0, 0)
+                    // Apply modern locale change
+                    val appLocale = LocaleListCompat.forLanguageTags(selectedCode)
+                    AppCompatDelegate.setApplicationLocales(appLocale)
+
+                    Toast.makeText(this, "Language changed", Toast.LENGTH_SHORT).show()
                 }
                 .show()
         }
