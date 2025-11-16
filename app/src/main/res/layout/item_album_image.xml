@@ -32,13 +32,12 @@
                 android:layout_gravity="top|end"
                 android:layout_margin="8dp"
                 android:background="@drawable/bg_circle_scrim"
-                android:contentDescription="More options"
+                android:contentDescription="@string/more_options"
                 android:padding="6dp"
                 android:clickable="true"
                 android:focusable="true"
                 app:srcCompat="@drawable/ic_more_vert"
                 app:tint="@android:color/white"/>
-
         </FrameLayout>
 
         <LinearLayout
@@ -47,25 +46,43 @@
             android:orientation="vertical"
             android:padding="10dp">
 
+            <!-- Uploader -->
             <TextView
                 android:id="@+id/tvUploader"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Uploader: —"
+                android:text="@string/uploader_label"
                 android:textStyle="bold"
                 android:textColor="#212121"
                 android:textSize="14sp" />
 
             <TextView
+                android:id="@+id/tvUploaderValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/placeholder_dash"
+                android:textColor="#212121"
+                android:textSize="14sp" />
+
+            <!-- Description -->
+            <TextView
                 android:id="@+id/tvDesc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Description: —"
+                android:text="@string/description_label"
+                android:textColor="#424242"
+                android:textSize="13sp"
+                android:maxLines="3" />
+
+            <TextView
+                android:id="@+id/tvDescValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/placeholder_dash"
                 android:textColor="#424242"
                 android:textSize="13sp"
                 android:maxLines="3" />
         </LinearLayout>
 
     </LinearLayout>
-
 </androidx.cardview.widget.CardView>

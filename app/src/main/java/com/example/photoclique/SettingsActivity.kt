@@ -14,29 +14,43 @@ import com.google.firebase.database.FirebaseDatabase
 
 class SettingsActivity : AppCompatActivity() {
 
-    // Firebase
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseDatabase.getInstance().reference }
 
-    // UI
     private lateinit var tvUserName: TextView
     private lateinit var tvUserEmail: TextView
 
-    // Biometric key name
     private val BIOMETRIC_KEY_NAME = "photoclique_biometric_key"
 
     override fun onCreate(savedInstanceState: Bundle?) {
+
+        // ---------------------------------------------------------
+        // LOAD LANGUAGE BEFORE EVERYTHING ELSE (FIXED)
+        // ---------------------------------------------------------
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        val lang = prefs.getString("language", "en") ?: "en"
+
+        val locale = java.util.Locale(lang)
+        java.util.Locale.setDefault(locale)
+
+        val config = resources.configuration
+        config.setLocale(locale)
+        config.setLayoutDirection(locale)     // <-- IMPORTANT FIX
+        @Suppress("DEPRECATION")
+        resources.updateConfiguration(config, resources.displayMetrics)
+
+        // Continue activity creation
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 
+        // UI references
         tvUserName = findViewById(R.id.tvUserName)
         tvUserEmail = findViewById(R.id.tvUserEmail)
 
-        // Load name + surname + email from Firebase
         loadProfile()
 
         // Edit profile
-        findViewById<Button>(R.id.btnEditProfile)?.setOnClickListener {
+        findViewById<Button>(R.id.btnEditProfile).setOnClickListener {
             showEditProfileDialog()
         }
 
@@ -47,18 +61,40 @@ class SettingsActivity : AppCompatActivity() {
             onBiometricsClicked(btnBiometrics)
         }
 
-        // Language placeholder
+        // ---------------------------------------------------------
+        // CHANGE LANGUAGE (FIXED RESTART + NO GLITCH)
+        // ---------------------------------------------------------
         findViewById<Button>(R.id.btnLanguage).setOnClickListener {
-            showComingSoon("Change Language")
+
+            val languages = arrayOf("English", "Zulu", "Afrikaans")
+            val codes = arrayOf("en", "zu", "af")
+
+            AlertDialog.Builder(this)
+                .setTitle("Select Language")
+                .setItems(languages) { _, which ->
+
+                    val selectedCode = codes[which]
+
+                    prefs.edit().putString("language", selectedCode).apply()
+
+                    // Restart with NO animation
+                    val intent = intent
+                    finish()
+                    startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
+                    overridePendingTransition(0, 0)
+                }
+                .show()
         }
 
-        // Support / Privacy / Rate
+        // Support + Privacy + Rate
         findViewById<Button>(R.id.btnSupport).setOnClickListener {
             showSupportDialog()
         }
+
         findViewById<Button>(R.id.btnPrivacy).setOnClickListener {
             showPrivacyDialog()
         }
+
         findViewById<Button>(R.id.btnRate).setOnClickListener {
             showComingSoon("Rate us on the App Store")
         }
@@ -69,26 +105,18 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    // ------------------------
-    //  PROFILE
-    // ------------------------
-
+    // ============================================================
+    // PROFILE
+    // ============================================================
     private fun loadProfile() {
         val u = auth.currentUser ?: return
         tvUserEmail.text = u.email ?: ""
 
         db.child("UserAccounts").child(u.uid).get()
             .addOnSuccessListener { snap ->
-                val first = snap.child("userName")
-                    .getValue(String::class.java)
-                    .orEmpty()
-                val last = snap.child("userSurname")
-                    .getValue(String::class.java)
-                    .orEmpty()
-
-                tvUserName.text = listOf(first, last)
-                    .filter { it.isNotBlank() }
-                    .joinToString(" ")
+                val first = snap.child("userName").getValue(String::class.java).orEmpty()
+                val last = snap.child("userSurname").getValue(String::class.java).orEmpty()
+                tvUserName.text = "$first $last".trim()
             }
             .addOnFailureListener {
                 tvUserName.text = "User"
@@ -96,10 +124,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun showEditProfileDialog() {
-        val u = auth.currentUser ?: run {
-            Toast.makeText(this, "Please sign in", Toast.LENGTH_LONG).show()
-            return
-        }
+        val u = auth.currentUser ?: return
 
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -108,16 +133,12 @@ class SettingsActivity : AppCompatActivity() {
 
         val etFirst = EditText(this).apply {
             hint = "First name"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
         }
-
         val etLast = EditText(this).apply {
             hint = "Surname"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
         }
 
-        val currentName = tvUserName.text.toString()
-        val parts = currentName.split(" ")
+        val parts = tvUserName.text.split(" ")
         if (parts.isNotEmpty()) etFirst.setText(parts.first())
         if (parts.size > 1) etLast.setText(parts.drop(1).joinToString(" "))
 
@@ -133,37 +154,17 @@ class SettingsActivity : AppCompatActivity() {
                 val last = etLast.text.toString().trim()
 
                 if (first.isEmpty()) {
-                    Toast.makeText(
-                        this,
-                        "First name required",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    Toast.makeText(this, "First name required", Toast.LENGTH_LONG).show()
                     return@setPositiveButton
                 }
 
                 db.child("UserAccounts").child(u.uid)
                     .updateChildren(
-                        mapOf(
-                            "userName" to first,
-                            "userSurname" to last
-                        )
+                        mapOf("userName" to first, "userSurname" to last)
                     )
                     .addOnSuccessListener {
-                        tvUserName.text = listOf(first, last)
-                            .filter { it.isNotBlank() }
-                            .joinToString(" ")
-                        Toast.makeText(
-                            this,
-                            "Profile updated",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                    .addOnFailureListener { e ->
-                        Toast.makeText(
-                            this,
-                            "Update failed: ${e.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        tvUserName.text = "$first $last".trim()
+                        Toast.makeText(this, "Profile updated", Toast.LENGTH_SHORT).show()
                     }
             }
             .show()
@@ -187,13 +188,11 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun showPrivacyDialog() {
         val text = """
-            Photo Clique Privacy Policy (Sample)
-            
-            • We collect your email address and basic profile information.
-            • Photos you upload are stored under your albums and are visible to album members.
-            • We never sell your personal data. We use analytics only to improve app performance.
-            • You may delete your account and data by contacting support at support@photoclique.co.za.
-            • By using this app you consent to this policy.
+            Photo Clique Privacy Policy
+            • We collect your email
+            • Photos stored under your album
+            • We never sell your data
+            • Contact support to delete your account
         """.trimIndent()
 
         AlertDialog.Builder(this)
@@ -205,42 +204,18 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun signOut() {
         auth.signOut()
-
-        try {
-            com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(
-                this,
-                com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder(
-                    com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN
-                ).build()
-            ).signOut()
-        } catch (_: Exception) {
-        }
-
-        Toast.makeText(this, "Signed out", Toast.LENGTH_SHORT).show()
         startActivity(Intent(this, LandingPage::class.java))
         finish()
     }
 
-    // ------------------------
-    //  BIOMETRICS
-    // ------------------------
-
-    /**
-     * Returns true if this user has a password provider (email/password account).
-     * If they only have Google (google.com) and no password provider,
-     * we treat them as "Google-only".
-     */
-    private fun userHasPasswordProvider(): Boolean {
-        val user = auth.currentUser ?: return false
-        return user.providerData.any { it.providerId == EmailAuthProvider.PROVIDER_ID } // "password"
-    }
-
+    // ============================================================
+    // BIOMETRICS
+    // ============================================================
     private fun isGoogleOnlyAccount(): Boolean {
         val user = auth.currentUser ?: return false
         val providers = user.providerData.map { it.providerId }.toSet()
-        val hasEmailPassword = providers.contains(EmailAuthProvider.PROVIDER_ID)   // "password"
-        val hasGoogle = providers.contains("google.com")
-        return hasGoogle && !hasEmailPassword
+        return providers.contains("google.com") &&
+                !providers.contains(EmailAuthProvider.PROVIDER_ID)
     }
 
     private fun updateBiometricsButtonText(button: Button) {
@@ -251,9 +226,8 @@ class SettingsActivity : AppCompatActivity() {
             return
         }
 
-        // 🔒 Block Google-only accounts from using biometrics
         if (isGoogleOnlyAccount()) {
-            button.text = "Biometrics not available for Google sign-in"
+            button.text = "Biometrics not available for Google accounts"
             button.isEnabled = false
             return
         }
@@ -266,29 +240,15 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun onBiometricsClicked(button: Button) {
-        val email = auth.currentUser?.email
-        if (email.isNullOrBlank()) {
-            Toast.makeText(this, "No email for current user", Toast.LENGTH_LONG).show()
-            return
-        }
+        val email = auth.currentUser?.email ?: return
 
-        // If somehow clickable, still protect against Google-only
         if (isGoogleOnlyAccount()) {
-            Toast.makeText(
-                this,
-                "Biometric sign-in is only available for email/password accounts.",
-                Toast.LENGTH_LONG
-            ).show()
+            Toast.makeText(this, "Only for email/password accounts", Toast.LENGTH_LONG).show()
             return
         }
 
         if (BiometricStorage.isConfigured(this, email)) {
             BiometricStorage.clear(this, email)
-            Toast.makeText(
-                this,
-                "Biometric sign-in disabled for $email",
-                Toast.LENGTH_SHORT
-            ).show()
             updateBiometricsButtonText(button)
         } else {
             startEnableBiometricsFlow(button, email)
@@ -305,69 +265,35 @@ class SettingsActivity : AppCompatActivity() {
                 BiometricManager.BIOMETRIC_SUCCESS
     }
 
-
     private fun startEnableBiometricsFlow(button: Button, email: String) {
         if (!canAuthenticateWithBiometrics()) {
-            Toast.makeText(
-                this,
-                "Biometrics not available or not enrolled on this device",
-                Toast.LENGTH_LONG
-            ).show()
+            Toast.makeText(this, "Biometrics not available", Toast.LENGTH_LONG).show()
             return
         }
-
-        // At this point we know it’s an email/password account
         promptVerifyExistingPassword(button, email)
     }
 
-    /**
-     * Ask for their current password, reauthenticate, then enroll biometrics.
-     */
     private fun promptVerifyExistingPassword(button: Button, email: String) {
-        val user = auth.currentUser
-        if (user == null || user.email.isNullOrBlank()) {
-            Toast.makeText(
-                this,
-                "User session error. Please sign in again.",
-                Toast.LENGTH_LONG
-            ).show()
-            return
-        }
+        val user = auth.currentUser ?: return
 
         val passwordInput = EditText(this).apply {
             hint = "Enter your password"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
 
         AlertDialog.Builder(this)
-            .setTitle("Enable fingerprint sign-in")
-            .setMessage("Confirm your password so we can protect it with your fingerprint.")
+            .setTitle("Enable fingerprint login")
             .setView(passwordInput)
-            .setNegativeButton("Cancel", null)
             .setPositiveButton("Continue") { _, _ ->
                 val password = passwordInput.text.toString()
-                if (password.isBlank()) {
-                    Toast.makeText(
-                        this,
-                        "Password required",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    return@setPositiveButton
-                }
+                if (password.isBlank()) return@setPositiveButton
 
                 val credential = EmailAuthProvider.getCredential(email, password)
                 user.reauthenticate(credential)
                     .addOnSuccessListener {
                         showBiometricPromptForEnrollment(email, password, button)
                     }
-                    .addOnFailureListener { e ->
-                        Toast.makeText(
-                            this,
-                            "Incorrect password: ${e.localizedMessage ?: ""}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
             }
+            .setNegativeButton("Cancel", null)
             .show()
     }
 
@@ -388,18 +314,7 @@ class SettingsActivity : AppCompatActivity() {
                 val wrapper =
                     BiometricCryptographyManager.encryptData(password, authCipher)
                 BiometricStorage.save(this, email, wrapper)
-                Toast.makeText(
-                    this,
-                    "Fingerprint sign-in enabled for $email",
-                    Toast.LENGTH_LONG
-                ).show()
                 updateBiometricsButtonText(button)
-            } else {
-                Toast.makeText(
-                    this,
-                    "No cipher from biometric result",
-                    Toast.LENGTH_LONG
-                ).show()
             }
         }
 

@@ -1,0 +1,134 @@
+<resources>
+
+    <string name="app_name">PhotoClique</string>
+
+    <!-- Accessibility -->
+    <string name="cd_settings">Izilungiselelo</string>
+    <string name="cd_logo">Ilogo ye-PhotoClique</string>
+    <string name="cd_landing_background">Isithombe sangemuva</string>
+    <string name="cd_loading_image">Isithombe sokulayisha</string>
+
+    <!-- Loading -->
+    <string name="loading">Ilayisha…</string>
+
+    <!-- Landing / Auth -->
+    <string name="new_to">Umusha ku-PhotoClique?</string>
+    <string name="create_account">Dala i-akhawunti</string>
+    <string name="existing_account">Usunayo i-akhawunti ye-PhotoClique?</string>
+    <string name="sign_in">Ngena</string>
+    <string name="terms_privacy">Imigomo | Inqubomgomo yobumfihlo</string>
+
+    <!-- Register/Login Shared -->
+    <string name="email">I-imeyili</string>
+    <string name="password">Iphasiwedi</string>
+    <string name="confirm_password">Qinisekisa iphasiwedi</string>
+    <string name="login">Ngena</string>
+    <string name="register">Bhalisa</string>
+
+    <!-- Register Page -->
+    <string name="create_an_account">Dala i-akhawunti</string>
+    <string name="already_have_account">Usunayo i-akhawunti? Ngena</string>
+    <string name="first_name">Igama</string>
+    <string name="last_name">Isibongo</string>
+    <string name="terms_checkbox">Ngiyavuma imigomo nemibandela kanye nenqubomgomo yobumfihlo.</string>
+    <string name="signup_google">Bhalisa nge-Google</string>
+    <string name="signup">Bhalisa</string>
+
+    <!-- Sign In Page -->
+    <string name="sign_in_title">Ngena</string>
+    <string name="dont_have_account">Awunayo i-akhawunti? Bhalisa</string>
+    <string name="continue_google">Qhubeka nge-Google</string>
+    <string name="forgot_password">Ukhohlwe iphasiwedi?</string>
+    <string name="sign_in_fingerprint">Ngena nge-thumbprint</string>
+
+    <!-- Home Page -->
+    <string name="home_title">Ikhaya</string>
+    <string name="your_albums">Ama-albhamu akho</string>
+    <string name="no_albums_yet">Awukakhethi albhama okwamanje</string>
+    <string name="invited_albums">Ama-albhamu owamenywe kuwona</string>
+    <string name="create_album_fab">Dala i-Albhamu</string>
+    <string name="settings">Izilungiselelo</string>
+
+    <!-- Album Page -->
+    <string name="album_host">Umnikazi we-Albhamu</string>
+    <string name="album_guest">Isivakashi se-Albhamu</string>
+    <string name="album_title_label">Isihloko se-Albhamu</string>
+    <string name="invite_people">Mema abantu</string>
+    <string name="add_images">Nezela izithombe</string>
+    <string name="view_activity">Buka umsebenzi</string>
+    <string name="no_photos_yet">Awekho amaphoto okwamanje</string>
+
+    <!-- Create Album Page -->
+    <string name="create_album_title">Dala i-Albhamu</string>
+    <string name="album_name">Igama le-Albhamu</string>
+    <string name="album_description">Incazelo ye-Albhamu</string>
+    <string name="cover_preview">Ukubuka kwe-cover</string>
+    <string name="open_files">Vula amafayela</string>
+    <string name="create_album_btn">Dala i-Albhamu</string>
+
+    <!-- Album List Item -->
+    <string name="album_cover">Isembozo se-Albhamu</string>
+    <string name="album_name_placeholder">Igama le-Albhamu</string>
+    <string name="album_description_placeholder">Incazelo ye-albhamu.</string>
+    <string name="view_album">Buka i-Albhamu</string>
+
+    <!-- Guest Photo Item -->
+    <string name="uploader_prefix">Ulayishe ngu:</string>
+    <string name="description_prefix">Incazelo:</string>
+    <string name="placeholder_dots">...</string>
+
+    <!-- Photo Item Card -->
+    <string name="more_options">Ezinye izinketho</string>
+    <string name="uploader_label">Ulayishe ngu:</string>
+    <string name="description_label">Incazelo:</string>
+    <string name="placeholder_dash">—</string>
+
+    <!-- Activity Page -->
+    <string name="album_activity">Umsebenzi we-Albhamu</string>
+    <string name="no_activity_yet">Awekho ama-activity okwamanje</string>
+
+    <!-- Activity Item -->
+    <string name="activity_placeholder_message">Umuntu wenze okuthile</string>
+    <string name="activity_time_just_now">Manje-manje</string>
+
+    <!-- Invited Albums Page -->
+    <string name="invited_albums_header">Ama-albhamu owamenywe kuwona</string>
+    <string name="no_invited_albums">Awukajoyini lutho okwamanje.</string>
+    <string name="join_album_btn">Joyina i-Albhamu</string>
+
+    <!-- Join Album Dialog -->
+    <string name="enter_invite_code">Faka ikhodi yokumema</string>
+    <string name="invite_code_hint">isb. X4J7-92QM</string>
+    <string name="join_now">Joyina manje</string>
+
+    <!-- Upload Dialog -->
+    <string name="upload_images">Layisha izithombe</string>
+    <string name="image_preview">Ukubuka kwesithombe</string>
+    <string name="open_file_explorer">Vula ifayela</string>
+    <string name="add_filter">Nezela isihlungi</string>
+    <string name="add_description_optional">Nezela incazelo (okungakhethwa)</string>
+    <string name="upload">Layisha</string>
+
+    <!-- Filter Dialog -->
+    <string name="choose_filter">Khetha isihlungi</string>
+    <string name="no_filter">Akukho sihlungi</string>
+    <string name="filter_bw">Mnyama Nomhlophe</string>
+    <string name="filter_sepia">I-Sepia</string>
+    <string name="filter_contrast">Khulisa i-contrast</string>
+    <string name="filter_bright">Khulisa ukukhanya</string>
+    <string name="apply_filter">Faka</string>
+
+    <!-- Settings Page -->
+    <string name="settings_title_label">Izilungiselelo</string>
+    <string name="settings_title">Izilungiselelo</string>
+    <string name="edit_profile">Hlela iphrofayela</string>
+    <string name="enable_biometrics">Vumela i-Biometric</string>
+    <string name="change_language">Shintsha ulimi</string>
+    <string name="support_center">Isikhungo sosizo</string>
+    <string name="privacy_policy">Inqubomgomo yobumfihlo</string>
+    <string name="rate_us">Silinganise ku-App Store</string>
+    <string name="sign_out">Phuma</string>
+    <string name="your_name">Igama lakho</string>
+    <string name="your_email">wena@example.com</string>
+
+</resources>

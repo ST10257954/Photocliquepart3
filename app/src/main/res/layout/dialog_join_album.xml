@@ -1,24 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="vertical" android:padding="16dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
     android:background="@drawable/bg_dialog_round">
 
+    <!-- Title -->
     <TextView
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="Enter Invitation Code" android:textStyle="bold"
-        android:textSize="18sp" android:textColor="#222" android:gravity="center"
-        android:paddingBottom="12dp"/>
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/enter_invite_code"
+        android:textStyle="bold"
+        android:textSize="18sp"
+        android:textColor="#222"
+        android:gravity="center"
+        android:paddingBottom="12dp" />
 
+    <!-- Invite Code Field -->
     <EditText
         android:id="@+id/etJoinCode"
-        android:layout_width="match_parent" android:layout_height="48dp"
-        android:hint="e.g. X4J7-92QM" android:inputType="text"
-        android:background="@android:drawable/edit_text" android:padding="10dp"/>
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="@string/invite_code_hint"
+        android:inputType="text"
+        android:background="@android:drawable/edit_text"
+        android:padding="10dp" />
 
+    <!-- Join Button -->
     <Button
         android:id="@+id/btnJoinNow"
-        android:layout_width="match_parent" android:layout_height="48dp"
-        android:text="Join" android:textAllCaps="false"
-        android:layout_marginTop="12dp"/>
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="@string/join_now"
+        android:textAllCaps="false"
+        android:layout_marginTop="12dp" />
+
 </LinearLayout>

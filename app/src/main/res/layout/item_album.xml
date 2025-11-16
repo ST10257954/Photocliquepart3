@@ -14,7 +14,7 @@
         android:layout_width="64dp"
         android:layout_height="64dp"
         android:scaleType="centerCrop"
-        android:contentDescription="Album cover"
+        android:contentDescription="@string/album_cover"
         android:layout_marginEnd="10dp"/>
 
     <!-- title + description -->
@@ -31,7 +31,7 @@
             android:textStyle="bold"
             android:textSize="18sp"
             android:textColor="#000000"
-            android:text="My 21st birthday"/>
+            android:text="@string/album_name_placeholder"/>
 
         <TextView
             android:id="@+id/tvDesc"
@@ -40,7 +40,7 @@
             android:maxLines="3"
             android:ellipsize="end"
             android:textColor="#99000000"
-            android:text="Short album description goes here."/>
+            android:text="@string/album_description_placeholder"/>
     </LinearLayout>
 
     <!-- Vertical 'View Album' -->
@@ -54,7 +54,7 @@
         android:paddingStart="6dp"
         android:paddingEnd="6dp"
         android:rotation="-90"
-        android:text="View Album"
+        android:text="@string/view_album"
         android:textColor="#333333"
         android:textStyle="bold" />
 </LinearLayout>

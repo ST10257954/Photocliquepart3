@@ -7,18 +7,20 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
+    <!-- Activity message -->
     <TextView
         android:id="@+id/tvMessage"
-        android:text="someone did something"
+        android:text="@string/activity_placeholder_message"
         android:textStyle="bold"
         android:textColor="#222222"
         android:textSize="15sp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"/>
 
+    <!-- Time -->
     <TextView
         android:id="@+id/tvTime"
-        android:text="just now"
+        android:text="@string/activity_time_just_now"
         android:textColor="#666666"
         android:textSize="12sp"
         android:layout_marginTop="2dp"

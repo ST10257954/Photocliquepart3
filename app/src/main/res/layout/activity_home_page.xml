@@ -25,7 +25,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@android:drawable/ic_menu_preferences"
             android:tint="@android:color/white"
-            android:contentDescription="Settings" />
+            android:contentDescription="@string/settings" />
 
         <ImageView
             android:id="@+id/logo"
@@ -49,7 +49,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_margin="16dp">
 
-        <!-- Title + Invited Albums button -->
+        <!-- Title -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -58,14 +58,13 @@
 
             <TextView
                 android:id="@+id/tvSectionTitle"
-                android:layout_width="313dp"
-                android:layout_height="match_parent"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Your Albums"
+                android:text="@string/your_albums"
                 android:textColor="#C92121"
                 android:textSize="20sp"
                 android:textStyle="bold" />
-
         </LinearLayout>
 
         <!-- Albums list -->
@@ -82,18 +81,19 @@
             android:id="@+id/tvEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="You have not created an album yet"
+            android:text="@string/no_albums_yet"
             android:textAlignment="center"
             android:textStyle="bold"
             android:textColor="#88000000"
             android:padding="12dp"
             android:visibility="gone"/>
 
+        <!-- Invited albums -->
         <Button
             android:id="@+id/btnInvitedAlbums"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Invited Albums (JMSP)"
+            android:text="@string/invited_albums"
             android:textAllCaps="false" />
     </LinearLayout>
 
@@ -102,7 +102,7 @@
         android:id="@+id/fabCreateAlbum"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:contentDescription="Create album"
+        android:contentDescription="@string/create_album_fab"
         app:srcCompat="@android:drawable/ic_menu_camera"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

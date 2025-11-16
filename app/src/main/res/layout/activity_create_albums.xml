@@ -25,7 +25,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@android:drawable/ic_menu_preferences"
             android:tint="@android:color/white"
-            android:contentDescription="Settings" />
+            android:contentDescription="@string/settings_title" />
 
         <ImageView
             android:id="@+id/logo"
@@ -53,7 +53,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Create an Album"
+            android:text="@string/create_album_title"
             android:textStyle="bold"
             android:textSize="18sp"
             android:textColor="#000000"
@@ -64,7 +64,8 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Album Name">
+            android:hint="@string/album_name">
+
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etAlbumName"
                 android:layout_width="match_parent"
@@ -76,7 +77,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="Album Description">
+            android:hint="@string/album_description">
+
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etAlbumDescription"
                 android:layout_width="match_parent"
@@ -100,13 +102,13 @@
                 android:layout_weight="1"
                 android:scaleType="centerCrop"
                 android:background="#11000000"
-                android:contentDescription="Cover preview"/>
+                android:contentDescription="@string/cover_preview"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPickImage"
                 android:layout_width="120dp"
                 android:layout_height="wrap_content"
-                android:text="Open files"
+                android:text="@string/open_files"
                 android:layout_marginStart="12dp"/>
         </LinearLayout>
 
@@ -114,7 +116,7 @@
             android:id="@+id/btnCreateAlbum"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:text="Create Album"
+            android:text="@string/create_album_btn"
             android:textAllCaps="false"
             android:textStyle="bold"
             android:layout_marginTop="16dp"/>

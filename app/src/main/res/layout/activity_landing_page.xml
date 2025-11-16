@@ -13,19 +13,13 @@
         android:layout_height="0dp"
         android:src="@drawable/landingpage"
         android:scaleType="centerCrop"
+        android:contentDescription="@string/cd_landing_background"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
     <!-- Overlay -->
-
-    <!-- Logo -->
-
-    <!-- New to label -->
-
-    <!-- Create Account -->
-
     <View
         android:id="@+id/overlay"
         android:layout_width="0dp"
@@ -33,24 +27,24 @@
         android:background="#99000000"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.0" />
+        app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Logo -->
     <ImageView
         android:id="@+id/logo"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="68dp"
         android:adjustViewBounds="true"
-        android:contentDescription="@string/app_name"
+        android:contentDescription="@string/cd_logo"
         android:src="@drawable/photocliquelogo_landing"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintWidth_percent="0.78" />
 
+    <!-- "New to PhotoClique?" -->
     <TextView
         android:id="@+id/tvNew"
         android:layout_width="0dp"
@@ -62,11 +56,11 @@
         android:textColor="#FFFFFFFF"
         android:textSize="14sp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.508"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/logo"
         app:layout_constraintWidth_percent="0.86" />
 
+    <!-- Create Account -->
     <Button
         android:id="@+id/btnCreateAccount"
         android:layout_width="0dp"
@@ -82,7 +76,7 @@
         app:layout_constraintWidth_percent="0.86"
         android:layout_marginTop="8dp"/>
 
-    <!-- Existing label -->
+    <!-- Existing account -->
     <TextView
         android:id="@+id/tvExisting"
         android:layout_width="0dp"
@@ -99,9 +93,6 @@
         android:layout_marginTop="14dp"/>
 
     <!-- Sign In -->
-
-    <!-- Footer -->
-
     <Button
         android:id="@+id/btnSignIn"
         android:layout_width="0dp"
@@ -113,12 +104,13 @@
         android:textColor="@android:color/black"
         android:textSize="16sp"
         android:textStyle="bold"
+        android:contentDescription="@string/sign_in"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.508"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvExisting"
         app:layout_constraintWidth_percent="0.86" />
 
+    <!-- Footer -->
     <TextView
         android:id="@+id/tvFooter"
         android:layout_width="0dp"

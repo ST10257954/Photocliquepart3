@@ -22,13 +22,14 @@
             android:contentDescription="@string/app_name"
             android:src="@drawable/photocliquelogo_landing" />
 
+        <!-- Settings title -->
         <TextView
             android:id="@+id/tvSettingsTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="6dp"
-            android:text="Settings"
+            android:text="@string/settings_title_label"
             android:textColor="@android:color/white"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -58,39 +59,40 @@
                 android:orientation="vertical"
                 android:paddingStart="12dp">
 
-                <!-- Name + Surname from Firebase -->
+                <!-- User Name -->
                 <TextView
                     android:id="@+id/tvUserName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Your Name"
+                    android:text="@string/your_name"
                     android:textColor="@android:color/black"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <!-- Email from FirebaseAuth -->
+                <!-- User Email -->
                 <TextView
                     android:id="@+id/tvUserEmail"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="you@example.com"
+                    android:text="@string/your_email"
                     android:textColor="#80212121"
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- Edit profile button (now a Button to match SettingsActivity code) -->
+            <!-- Edit profile -->
             <Button
                 android:id="@+id/btnEditProfile"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:text=""
+                android:text="@string/edit_profile"
+                android:textAllCaps="false"
                 android:drawableTop="@android:drawable/ic_menu_edit"
                 android:padding="8dp"
-                android:contentDescription="Edit profile" />
+                android:contentDescription="@string/edit_profile" />
         </LinearLayout>
 
-        <!-- Action buttons -->
+        <!-- Enable Biometrics -->
         <Button
             android:id="@+id/btnBiometrics"
             style="@style/Widget.MaterialComponents.Button"
@@ -98,10 +100,11 @@
             android:layout_height="66dp"
             android:layout_marginTop="16dp"
             android:background="@drawable/rounded_cyan"
-            android:text="Enable Biometrics"
+            android:text="@string/enable_biometrics"
             android:textAllCaps="false"
             android:textColor="@android:color/black" />
 
+        <!-- Change Language -->
         <Button
             android:id="@+id/btnLanguage"
             style="@style/Widget.MaterialComponents.Button"
@@ -109,10 +112,11 @@
             android:layout_height="52dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/rounded_cyan"
-            android:text="Change Language"
+            android:text="@string/change_language"
             android:textAllCaps="false"
             android:textColor="@android:color/black" />
 
+        <!-- Support Center -->
         <Button
             android:id="@+id/btnSupport"
             style="@style/Widget.MaterialComponents.Button"
@@ -120,10 +124,11 @@
             android:layout_height="52dp"
             android:layout_marginTop="22dp"
             android:background="@drawable/rounded_cyan"
-            android:text="Support Center"
+            android:text="@string/support_center"
             android:textAllCaps="false"
             android:textColor="@android:color/black" />
 
+        <!-- Privacy Policy -->
         <Button
             android:id="@+id/btnPrivacy"
             style="@style/Widget.MaterialComponents.Button"
@@ -131,10 +136,11 @@
             android:layout_height="52dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/rounded_cyan"
-            android:text="Privacy Policy"
+            android:text="@string/privacy_policy"
             android:textAllCaps="false"
             android:textColor="@android:color/black" />
 
+        <!-- Rate App -->
         <Button
             android:id="@+id/btnRate"
             style="@style/Widget.MaterialComponents.Button"
@@ -142,10 +148,11 @@
             android:layout_height="52dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/rounded_cyan"
-            android:text="Rate us on the App Store"
+            android:text="@string/rate_us"
             android:textAllCaps="false"
             android:textColor="@android:color/black" />
 
+        <!-- Sign Out -->
         <Button
             android:id="@+id/btnSignOut"
             style="@style/Widget.MaterialComponents.Button"
@@ -153,7 +160,7 @@
             android:layout_height="52dp"
             android:layout_marginTop="28dp"
             android:background="@drawable/rounded_cyan"
-            android:text="Sign Out"
+            android:text="@string/sign_out"
             android:textAllCaps="false"
             android:textColor="@android:color/black" />
 

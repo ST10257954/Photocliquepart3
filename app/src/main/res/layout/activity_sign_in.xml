@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/landingpage">
 
-    <!-- Overlay to dim background slightly -->
+    <!-- Overlay -->
     <View
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -27,40 +27,40 @@
                 android:id="@+id/tvSignInTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Sign in"
+                android:text="@string/sign_in_title"
                 android:textSize="28sp"
                 android:textColor="@android:color/white"
                 android:textStyle="bold"
                 android:layout_marginBottom="8dp"/>
 
-            <!-- Link to Sign up (id matches SignInActivity: tvCreateAccount) -->
+            <!-- Create Account Link -->
             <TextView
                 android:id="@+id/tvCreateAccount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Don’t have an account? Sign up"
+                android:text="@string/dont_have_account"
                 android:textColor="@android:color/holo_red_light"
                 android:textSize="14sp"
-                android:layout_marginBottom="24dp"/>
+                android:layout_marginBottom="24dp" />
 
-            <!-- Email input -->
+            <!-- Email -->
             <EditText
                 android:id="@+id/etEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Email"
+                android:hint="@string/email"
                 android:inputType="textEmailAddress"
                 android:background="@android:drawable/edit_text"
                 android:padding="12dp"
                 android:textColor="@android:color/black"
                 android:layout_marginBottom="16dp"/>
 
-            <!-- Password input -->
+            <!-- Password -->
             <EditText
                 android:id="@+id/etPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Password"
+                android:hint="@string/password"
                 android:inputType="textPassword"
                 android:background="@android:drawable/edit_text"
                 android:padding="12dp"
@@ -72,17 +72,17 @@
                 android:id="@+id/btnGoogle"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:text="Continue with Google"
+                android:text="@string/continue_google"
                 android:textAllCaps="false"
                 android:layout_marginTop="12dp"
                 android:layout_marginBottom="16dp"/>
 
-            <!-- Forgot password -->
+            <!-- Forgot Password -->
             <TextView
                 android:id="@+id/tvForgotPassword"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Forgot password?"
+                android:text="@string/forgot_password"
                 android:textColor="@android:color/black"
                 android:textSize="14sp"
                 android:layout_marginBottom="24dp"/>
@@ -92,23 +92,23 @@
                 android:id="@+id/btnSignIn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Sign In"
+                android:text="@string/sign_in"
                 android:backgroundTint="@android:color/holo_blue_light"
                 android:textColor="@android:color/white"
                 android:padding="12dp"
                 android:layout_marginBottom="12dp"/>
 
-            <!-- Fingerprint Sign In Button -->
+            <!-- Fingerprint Sign In -->
             <Button
                 android:id="@+id/btnFingerprintSignIn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Sign in with fingerprint"
+                android:text="@string/sign_in_fingerprint"
                 android:textAllCaps="false"
                 android:padding="12dp"
                 android:layout_marginBottom="16dp"/>
 
-            <!-- Progress bar (shown during sign-in) -->
+            <!-- Loading Indicator -->
             <ProgressBar
                 android:id="@+id/progressBar"
                 style="?android:attr/progressBarStyle"
@@ -116,7 +116,7 @@
                 android:layout_height="40dp"
                 android:layout_marginTop="8dp"
                 android:visibility="gone"
-                android:layout_gravity="center"/>
+                android:layout_gravity="center" />
 
         </LinearLayout>
     </ScrollView>

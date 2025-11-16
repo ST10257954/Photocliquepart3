@@ -17,7 +17,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- Dark overlay for contrast -->
+    <!-- Dark overlay for readability -->
     <View
         android:id="@+id/overlay"
         android:layout_width="0dp"
@@ -50,23 +50,26 @@
                 android:id="@+id/heading"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Create an account"
+                android:text="@string/create_an_account"
                 android:textColor="@android:color/white"
                 android:textStyle="bold"
                 android:textSize="28sp"
                 android:shadowColor="#88000000"
-                android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3"/>
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="3"/>
 
+            <!-- Subheading -->
             <TextView
                 android:id="@+id/sub"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Already have an account? Sign in"
+                android:text="@string/already_have_account"
                 android:textColor="#CCFFFFFF"
                 android:textSize="13sp"
                 android:layout_marginTop="6dp"/>
 
-            <!-- Card-ish container -->
+            <!-- White card container -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -81,13 +84,10 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="First Name"
+                    android:hint="@string/first_name"
                     app:boxBackgroundMode="outline"
-                    app:boxCornerRadiusTopStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusBottomEnd="12dp"
                     android:layout_marginTop="4dp">
+
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etFirstName"
                         android:layout_width="match_parent"
@@ -100,9 +100,10 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Last Name"
+                    android:hint="@string/last_name"
                     app:boxBackgroundMode="outline"
                     android:layout_marginTop="12dp">
+
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etLastName"
                         android:layout_width="match_parent"
@@ -115,9 +116,10 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Email"
+                    android:hint="@string/email"
                     app:boxBackgroundMode="outline"
                     android:layout_marginTop="12dp">
+
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etEmail"
                         android:layout_width="match_parent"
@@ -130,10 +132,11 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Password"
+                    android:hint="@string/password"
                     app:endIconMode="password_toggle"
                     app:boxBackgroundMode="outline"
                     android:layout_marginTop="12dp">
+
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etPassword"
                         android:layout_width="match_parent"
@@ -146,10 +149,11 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Confirm Password"
+                    android:hint="@string/confirm_password"
                     app:endIconMode="password_toggle"
                     app:boxBackgroundMode="outline"
                     android:layout_marginTop="12dp">
+
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etRepeatPassword"
                         android:layout_width="match_parent"
@@ -157,34 +161,35 @@
                         android:inputType="textPassword"/>
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Terms -->
+                <!-- Terms and Conditions checkbox -->
                 <CheckBox
                     android:id="@+id/cbTerms"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text=" I have read and agree to the Terms and Conditions and Privacy Policy."
+                    android:text="@string/terms_checkbox"
                     android:textColor="#99000000"
                     android:layout_marginTop="14dp"/>
-                <!-- Google Sign Up -->
+
+                <!-- Google Sign Up button -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnGoogleSignUp"
                     style="@style/Widget.MaterialComponents.Button"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
-                    android:text="Sign up with Google"
+                    android:text="@string/signup_google"
                     android:textAllCaps="false"
                     android:textStyle="bold"
                     android:textSize="16sp"
                     android:layout_marginTop="12dp"
                     app:cornerRadius="16dp"/>
 
-                <!-- Sign Up -->
+                <!-- Normal Sign Up -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSignUp"
                     style="@style/Widget.MaterialComponents.Button"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
-                    android:text="Sign Up"
+                    android:text="@string/signup"
                     android:textAllCaps="false"
                     android:textStyle="bold"
                     android:textSize="16sp"

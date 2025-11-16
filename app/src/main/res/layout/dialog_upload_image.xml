@@ -1,51 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog_round"
-    android:orientation="vertical" android:padding="16dp">
+    android:orientation="vertical"
+    android:padding="16dp">
 
+    <!-- Title -->
     <TextView
         android:id="@+id/tvTitle"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="Upload Images" android:textStyle="bold"
-        android:textSize="18sp" android:textColor="#222"
-        android:gravity="center" android:paddingBottom="8dp"/>
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/upload_images"
+        android:textStyle="bold"
+        android:textSize="18sp"
+        android:textColor="#222"
+        android:gravity="center"
+        android:paddingBottom="8dp" />
 
+    <!-- Preview container -->
     <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:background="@drawable/bg_panel_light"
-        android:orientation="vertical" android:padding="12dp">
+        android:orientation="vertical"
+        android:padding="12dp">
 
+        <!-- Image Preview -->
         <ImageView
             android:id="@+id/imgPreview"
-            android:layout_width="match_parent" android:layout_height="180dp"
-            android:background="#E6E6E6" android:scaleType="centerCrop"
-            android:contentDescription="Image Preview" />
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:background="#E6E6E6"
+            android:scaleType="centerCrop"
+            android:contentDescription="@string/image_preview" />
 
+        <!-- Open file explorer -->
         <Button
             android:id="@+id/btnOpenPicker"
-            android:layout_width="match_parent" android:layout_height="44dp"
-            android:text="Open file explorer" android:textAllCaps="false"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="@string/open_file_explorer"
+            android:textAllCaps="false"
             android:layout_marginTop="10dp" />
 
-        <!-- NEW: Add Filter -->
+        <!-- Add filter -->
         <Button
             android:id="@+id/btnAddFilter"
-            android:layout_width="match_parent" android:layout_height="44dp"
-            android:text="Add filter" android:textAllCaps="false"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="@string/add_filter"
+            android:textAllCaps="false"
             android:layout_marginTop="8dp" />
     </LinearLayout>
 
+    <!-- Description -->
     <EditText
         android:id="@+id/etDescription"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:hint="Add a description (optional)"
-        android:layout_marginTop="12dp" android:background="@android:drawable/edit_text"
-        android:padding="10dp"/>
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/add_description_optional"
+        android:layout_marginTop="12dp"
+        android:background="@android:drawable/edit_text"
+        android:padding="10dp" />
 
+    <!-- Upload button -->
     <Button
         android:id="@+id/btnUpload"
-        android:layout_width="match_parent" android:layout_height="48dp"
-        android:text="Upload" android:textAllCaps="false"
-        android:layout_marginTop="12dp"/>
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="@string/upload"
+        android:textAllCaps="false"
+        android:layout_marginTop="12dp" />
+
 </LinearLayout>
